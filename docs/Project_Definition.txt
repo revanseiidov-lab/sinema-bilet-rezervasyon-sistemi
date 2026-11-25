@@ -2,8 +2,8 @@ PROJE TANIMI / PROJECT DEFINITION
 ================================
 Ders: YZM6301 - Yazılım Kalitesi
 Proje Adı: Sinema Bilet Rezervasyon Sistemi
-Belge Sürümü: 0.2 (Hafta 02)
-Durum: Flask ana sayfası ve SQLite film kataloğu doğrulandı.
+Belge Sürümü: 0.3 (Hafta 03)
+Durum: Flask film kataloğu ve beş tabloluk SQLite veri modeli doğrulandı.
 
 BELGEDE YER ALAN İSİMLER
 Revan Seiidov
@@ -16,27 +16,28 @@ Python, Flask ve SQLite kullanılarak geliştirilecek küçük ölçekli, web ta
 PROJENİN AMACI (PROJECT AIM)
 Kullanıcıların filmleri ve seansları görüntülemesini, müsait koltukları seçmesini ve rezervasyon oluşturmasını sağlayan bir prototip geliştirmek. Yazılım geliştirme sürecinde gereksinim analizi, tasarım, test, hata takibi ve kalite güvence faaliyetlerini belgelemek.
 
-TEMEL İŞLEVLER (PLANLANAN)
-FR-01: Film listesini görüntüleme.
+TEMEL İŞLEVLER
+FR-01: Film listesini görüntüleme (doğrulandı).
+FR-02, FR-03 ve FR-04 için kullanıcı akışları planlanmaktadır.
 FR-02: Seansları görüntüleme.
 FR-03: Seansa ait müsait/dolu koltukları görüntüleme.
 FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme.
 Opsiyonel: Rezervasyon iptali.
 
 ARAÇLAR (TOOLS)
-Python, Flask, SQLite, SQL, HTML, CSS, Git, GitHub, GitHub Issues/Projects, pytest (planlanan).
+Python, Flask, SQLite, SQL, HTML, CSS, Git, GitHub, GitHub Issues/Projects, pytest.
 
 PROJE İKONU (PROJECT ICON)
 Sinema bileti ve koltuk simgelerini birleştiren özgün ikon tasarımı planlanmaktadır. Nihai ikon henüz hazırlanmamıştır.
 
-VERİLER (ÖN TASARIM)
-movies, halls, seats, screenings, bookings tabloları planlanmaktadır. Aynı seans ve koltuk için ikinci aktif rezervasyon engellenecektir.
+VERİ MODELİ
+movies, halls, seats, screenings, bookings tabloları kurulmaktadır. SQLite aynı seans ve koltuk için ikinci aktif kaydı engeller. Rezervasyonun kullanıcı akışı gelecek haftalara aittir.
 
 KAPSAM DIŞI (OUT OF SCOPE)
 Gerçek ödeme altyapısı, gerçek sinema servisleriyle entegrasyon, üretim ortamında kullanıma hazır ticari sistem.
 
 KALİTE VE DOĞRULAMA
-Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01 ve Hafta 02 sonuçları ilgili test raporlarında kayıtlıdır.
+Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–03 sonuçları ilgili test raporlarında kayıtlıdır.
 
 PROJE TAKİBİ
 8 haftalık DEV / DOC / SQA görevleri Kanban üzerinde takip edilecek; haftalık ekran görüntüleri ve ilerleme kanıtları saklanacaktır.

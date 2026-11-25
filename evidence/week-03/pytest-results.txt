@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- ../.venv/bin/python
+rootdir: <proje-koku>
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 25 items
+
+tests/test_app.py::test_home_returns_success PASSED                      [  4%]
+tests/test_app.py::test_home_contains_project_name PASSED                [  8%]
+tests/test_movies.py::test_init_command_creates_movies_table PASSED      [ 12%]
+tests/test_movies.py::test_demo_data_matches_expected_catalog PASSED     [ 16%]
+tests/test_movies.py::test_reinitialization_preserves_existing_movies PASSED [ 20%]
+tests/test_movies.py::test_movies_page_reads_database PASSED             [ 24%]
+tests/test_movies.py::test_empty_catalog PASSED                          [ 28%]
+tests/test_movies.py::test_unavailable_catalog_hides_sqlite_details PASSED [ 32%]
+tests/test_movies.py::test_invalid_movie_is_rejected[title-None] PASSED  [ 36%]
+tests/test_movies.py::test_invalid_movie_is_rejected[title-  ] PASSED    [ 40%]
+tests/test_movies.py::test_invalid_movie_is_rejected[genre-] PASSED      [ 44%]
+tests/test_movies.py::test_invalid_movie_is_rejected[duration_minutes-0] PASSED [ 48%]
+tests/test_movies.py::test_invalid_movie_is_rejected[duration_minutes-2.5] PASSED [ 52%]
+tests/test_movies.py::test_invalid_movie_is_rejected[description-\t] PASSED [ 56%]
+tests/test_movies.py::test_invalid_movie_is_rejected[release_year-1800] PASSED [ 60%]
+tests/test_movies.py::test_invalid_movie_is_rejected[release_year-2020.5] PASSED [ 64%]
+tests/test_schema.py::test_init_creates_all_tables_and_enables_foreign_keys PASSED [ 68%]
+tests/test_schema.py::test_init_preserves_existing_catalog PASSED        [ 72%]
+tests/test_schema.py::test_failed_seed_rolls_back_schema PASSED          [ 76%]
+tests/test_schema.py::test_screening_rejects_missing_movie PASSED        [ 80%]
+tests/test_schema.py::test_duplicate_seat_is_rejected PASSED             [ 84%]
+tests/test_schema.py::test_booking_rejects_seat_from_another_hall PASSED [ 88%]
+tests/test_schema.py::test_booking_rejects_duplicate_confirmation_code PASSED [ 92%]
+tests/test_schema.py::test_second_connection_cannot_book_same_seat PASSED [ 96%]
+tests/test_schema.py::test_cancelled_booking_releases_seat_in_database PASSED [100%]
+
+============================== 25 passed in 0.17s ==============================

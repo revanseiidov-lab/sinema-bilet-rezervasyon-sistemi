@@ -4,7 +4,7 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Hafta 02: SQLite film kataloğu kullanılabilir. Seans ve rezervasyon sonraki haftalarda geliştirilecek.
+**Durum:** Hafta 03: SQLite film kataloğu ve beş tabloluk veri modeli doğrulandı. Seans, koltuk ve rezervasyon ekranları sonraki haftalarda geliştirilecek.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
@@ -25,18 +25,6 @@ Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygu
 5. Aynı seans ve koltuk için birden fazla aktif rezervasyonu engelleme
 
 > Bu liste planlanan kapsamdır; tamamlanmış özellik iddiası değildir.
-
-## Planlanan Proje Yapısı
-```text
-sinema-bilet-rezervasyon-sistemi/
-├── app/                 # Flask uygulama modülleri (planlanan)
-├── templates/           # HTML sayfaları (planlanan)
-├── static/              # CSS ve görseller (planlanan)
-├── tests/               # Otomatik testler
-├── docs/                # SRS, SDD, SQAP, test ve kalite belgeleri
-├── requirements.txt
-└── README.md
-```
 
 ## Kurulum ve Çalıştırma (macOS / Linux)
 
@@ -65,6 +53,8 @@ python3 -m pytest -v
 - [Hafta 01 test raporu](docs/Test_Results_Week_01.md)
 - [Hafta 01 ekran görüntüleri](evidence/week-01/)
 
+Mevcut Hafta 02 veritabanını silmeden güncellemek için `python3 -m flask --app app init-db` komutunu tekrar çalıştırın. Komut eksik tabloları ekler ve mevcut film kayıtlarını korur.
+
 ## Mevcut Proje Yapısı
 
 ```text
@@ -81,6 +71,8 @@ README.md
 ```
 
 Hafta 02 için [ilerleme raporu](docs/Weekly_Progress_Week_02.md), [test raporu](docs/Test_Results_Week_02.md) ve [kanıtlar](evidence/week-02/) mevcuttur.
+
+Hafta 03 için [ilerleme raporu](docs/Weekly_Progress_Week_03.md), [test raporu](docs/Test_Results_Week_03.md), [veri modeli](docs/Data_Model_Week_03.pdf) ve [kanıtlar](evidence/week-03/) mevcuttur.
 
 ## SQA İlkesi
 Test sonuçları, hata kayıtları, kod incelemeleri ve kalite metrikleri ancak gerçekten uygulandığında ve kanıtları kaydedildiğinde raporlanacaktır. Haftalık Kanban ekran görüntüleri korunacaktır.

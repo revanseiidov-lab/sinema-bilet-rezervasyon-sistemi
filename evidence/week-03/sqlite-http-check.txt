@@ -1,0 +1,9 @@
+Film veritabanı hazır.
+Film veritabanı hazır.
+SQLite: 3.51.0
+Tablolar: bookings, halls, movies, screenings, seats
+integrity_check: ok | foreign_key_check: 0 ihlal
+Hafta 02 kaydı (ID 40) korundu. İki kurulumdan sonra 6 film.
+/ HTTP 200
+/filmler HTTP 200
+Katalogda 6 kart ve korunan Hafta 02 açıklaması görüntülendi.
