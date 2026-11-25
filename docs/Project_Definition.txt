@@ -2,8 +2,8 @@ PROJE TANIMI / PROJECT DEFINITION
 ================================
 Ders: YZM6301 - Yazılım Kalitesi
 Proje Adı: Sinema Bilet Rezervasyon Sistemi
-Belge Sürümü: 0.3 (Hafta 03)
-Durum: Flask film kataloğu ve beş tabloluk SQLite veri modeli doğrulandı.
+Belge Sürümü: 0.4 (Hafta 04)
+Durum: Film kataloğu, seans listesi, koltuk durumları ve SQLite veri modeli doğrulandı.
 
 BELGEDE YER ALAN İSİMLER
 Revan Seiidov
@@ -18,10 +18,9 @@ Kullanıcıların filmleri ve seansları görüntülemesini, müsait koltukları
 
 TEMEL İŞLEVLER
 FR-01: Film listesini görüntüleme (doğrulandı).
-FR-02, FR-03 ve FR-04 için kullanıcı akışları planlanmaktadır.
-FR-02: Seansları görüntüleme.
-FR-03: Seansa ait müsait/dolu koltukları görüntüleme.
-FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme.
+FR-02: Seansları görüntüleme (doğrulandı).
+FR-03: Seansa ait müsait/dolu koltukları görüntüleme (doğrulandı).
+FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme (planlandı).
 Opsiyonel: Rezervasyon iptali.
 
 ARAÇLAR (TOOLS)
@@ -37,7 +36,7 @@ KAPSAM DIŞI (OUT OF SCOPE)
 Gerçek ödeme altyapısı, gerçek sinema servisleriyle entegrasyon, üretim ortamında kullanıma hazır ticari sistem.
 
 KALİTE VE DOĞRULAMA
-Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–03 sonuçları ilgili test raporlarında kayıtlıdır.
+Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–04 sonuçları ilgili test raporlarında kayıtlıdır.
 
 PROJE TAKİBİ
 8 haftalık DEV / DOC / SQA görevleri Kanban üzerinde takip edilecek; haftalık ekran görüntüleri ve ilerleme kanıtları saklanacaktır.

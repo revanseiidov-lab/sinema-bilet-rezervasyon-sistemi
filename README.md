@@ -4,7 +4,7 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Hafta 03: SQLite film kataloğu ve beş tabloluk veri modeli doğrulandı. Seans, koltuk ve rezervasyon ekranları sonraki haftalarda geliştirilecek.
+**Durum:** Hafta 04: Film kataloğu, film bazında seans listesi ve seansa ait koltuk durumları doğrulandı. Rezervasyon sonraki haftada geliştirilecek.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
@@ -55,11 +55,18 @@ python3 -m pytest -v
 
 Mevcut Hafta 02 veritabanını silmeden güncellemek için `python3 -m flask --app app init-db` komutunu tekrar çalıştırın. Komut eksik tabloları ekler ve mevcut film kayıtlarını korur.
 
+## Seans ve Koltuk Gösterimi
+
+Geliştirme ortamında kurgusal seansları ve koltukları yüklemek için `python3 -m flask --app app seed-demo` çalıştırın. Bu komut şemayı da hazırlar. Altı film, yedi seans, bir örnek salon, 18 koltuk ve Kıyıdaki Fener filminin 19.00 seansında örnek bir dolu koltuk (B3) sağlar. Komut tekrar çalıştırılabilir; mevcut kayıtlar güncellenmez. Örnek seanslar 4–9 Aralık 2026 tarihlidir.
+
+Ana sayfada **Filmleri Gör**, film kartında **Seansları Gör**, seans kartında **Koltukları Gör** bağlantısını kullanın. Koltuk durumu seçilen seansın aktif rezervasyonlarına göre hesaplanır.
+
 ## Mevcut Proje Yapısı
 
 ```text
 app.py
 db.py
+demo.py
 schema.sql
 static/style.css
 templates/
@@ -73,6 +80,8 @@ README.md
 Hafta 02 için [ilerleme raporu](docs/Weekly_Progress_Week_02.md), [test raporu](docs/Test_Results_Week_02.md) ve [kanıtlar](evidence/week-02/) mevcuttur.
 
 Hafta 03 için [ilerleme raporu](docs/Weekly_Progress_Week_03.md), [test raporu](docs/Test_Results_Week_03.md), [veri modeli](docs/Data_Model_Week_03.pdf) ve [kanıtlar](evidence/week-03/) mevcuttur.
+
+Hafta 04 için [ilerleme raporu](docs/Weekly_Progress_Week_04.md), [test raporu](docs/Test_Results_Week_04.md), [tasarım eki](docs/Screening_Seat_Design_Week_04.pdf) ve [kanıtlar](evidence/week-04/) mevcuttur.
 
 ## SQA İlkesi
 Test sonuçları, hata kayıtları, kod incelemeleri ve kalite metrikleri ancak gerçekten uygulandığında ve kanıtları kaydedildiğinde raporlanacaktır. Haftalık Kanban ekran görüntüleri korunacaktır.
