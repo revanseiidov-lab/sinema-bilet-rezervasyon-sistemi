@@ -1,0 +1,29 @@
+{% extends "cinema_page.html" %}
+{% block title %}Koltuk Durumu{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('screenings', movie_id=screening.movie_id) }}">Seanslara Dön</a>
+  <h1>Koltuk Durumu</h1>
+  <p>{{ screening.title }} · {{ screening.hall_name }} · {{ screening.start_label }}</p>
+  {% if seats %}
+    <section class="seat-map" aria-label="Salon koltuk planı">
+      <div class="screen">Perde</div>
+      <ul class="seat-legend" aria-label="Koltuk durumları">
+        <li class="available">Müsait</li>
+        <li class="occupied">Dolu</li>
+      </ul>
+      {% for row_label, row in seats | groupby("row_label", case_sensitive=true) %}
+        <ul class="seat-row" aria-label="{{ row_label }} sırası">
+          {% for seat in row %}
+            <li class="seat {{ 'occupied' if seat.occupied else 'available' }}">
+              <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
+              <span>{{ 'Dolu' if seat.occupied else 'Müsait' }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+    <p>Rezervasyon henüz açık değildir.</p>
+  {% else %}
+    <p class="notice">Bu salon için henüz koltuk bilgisi yok.</p>
+  {% endif %}
+{% endblock %}

@@ -20,6 +20,7 @@
             <h2>{{ film.title }}</h2>
             <p class="film-details">{{ film.genre }} · {{ film.duration_minutes }} dk · {{ film.release_year }}</p>
             <p>{{ film.description }}</p>
+            <a class="back-link" href="{{ url_for('screenings', movie_id=film.id) }}">Seansları Gör<span class="sr-only">: {{ film.title }}</span></a>
           </li>
         {% endfor %}
       </ul>

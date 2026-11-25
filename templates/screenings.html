@@ -1,0 +1,20 @@
+{% extends "cinema_page.html" %}
+{% block title %}Seanslar{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('movies') }}">Film Listesi</a>
+  <h1>{{ movie.title }}</h1>
+  <h2>Seanslar</h2>
+  {% if screenings %}
+    <ul class="film-grid">
+      {% for screening in screenings %}
+        <li class="film">
+          <h3>{{ screening.start_label }}</h3>
+          <p>{{ screening.hall_name }} · {{ '%d,%02d' | format(screening.price_kurus // 100, screening.price_kurus % 100) }} TL</p>
+          <a class="back-link" href="{{ url_for('seats', screening_id=screening.id) }}">Koltukları Gör<span class="sr-only">: {{ screening.start_label }}</span></a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="notice">Bu film için henüz seans yok.</p>
+  {% endif %}
+{% endblock %}

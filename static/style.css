@@ -33,3 +33,36 @@ p { color: #c4cbd8; line-height: 1.6; }
 }
 .film h2 { margin-top: 0; font-size: 1.25rem; }
 .film-details { color: #f6b85a; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.seat-map { max-width: 640px; margin-top: 28px; }
+.screen {
+  border-top: 4px solid #f6b85a;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  background: #182238;
+}
+.seat-legend, .seat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.seat, .seat-legend li {
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.seat { min-width: 68px; display: grid; text-align: center; }
+.seat span { font-size: .8rem; }
+.available { background: #153c34; color: #c1f4df; }
+.occupied { background: #4b2532; color: #ffdce5; }

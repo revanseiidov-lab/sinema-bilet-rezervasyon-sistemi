@@ -29,7 +29,11 @@ def test_demo_data_matches_expected_catalog(app):
         init_db()
         movies = list_movies()
     assert 5 <= len(movies) <= 8
-    assert {tuple(movie) for movie in movies} == set(DEMO_MOVIES)
+    assert {
+        (movie["title"], movie["genre"], movie["duration_minutes"],
+         movie["description"], movie["release_year"])
+        for movie in movies
+    } == set(DEMO_MOVIES)
 
 
 def test_reinitialization_preserves_existing_movies(app):

@@ -1,4 +1,4 @@
-"""SQLite bağlantısı, şema kurulumu ve film kataloğu."""
+"""SQLite bağlantısı, şema kurulumu ve sinema sorguları."""
 
 import sqlite3
 from pathlib import Path
@@ -56,7 +56,7 @@ def list_movies():
     """Katalog alanlarını belirli bir sırayla getir."""
     return get_db().execute(
         """
-        SELECT title, genre, duration_minutes, description, release_year
+        SELECT title, genre, duration_minutes, description, release_year, id
         FROM movies
         ORDER BY title, release_year
         """
@@ -69,3 +69,56 @@ def init_db_command():
     """Veritabanı şemasını ve örnek filmleri hazırla."""
     init_db()
     click.echo("Film veritabanı hazır.")
+
+
+def get_movie(movie_id):
+    """Seans listesinin başlığı için filmi bul."""
+    return get_db().execute(
+        "SELECT id, title FROM movies WHERE id = ?", (movie_id,)
+    ).fetchone()
+
+
+def list_screenings(movie_id):
+    """Filmin seanslarını başlangıç saatine göre sırala."""
+    return get_db().execute(
+        """
+        SELECT screenings.id, halls.name AS hall_name, price_kurus,
+               COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
+        FROM screenings JOIN halls ON halls.id = screenings.hall_id
+        WHERE movie_id = ?
+        ORDER BY starts_at, screenings.id
+        """,
+        (movie_id,),
+    ).fetchall()
+
+
+def get_screening(screening_id):
+    """Koltuk ekranı için film, salon ve seans bilgilerini getir."""
+    return get_db().execute(
+        """
+        SELECT screenings.id, movie_id, movies.title, hall_id, halls.name AS hall_name,
+               COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
+        FROM screenings
+        JOIN movies ON movies.id = screenings.movie_id
+        JOIN halls ON halls.id = screenings.hall_id
+        WHERE screenings.id = ?
+        """,
+        (screening_id,),
+    ).fetchone()
+
+
+def list_seats(screening):
+    """Seansın salonundaki koltukları aktif rezervasyona göre işaretle."""
+    return get_db().execute(
+        """
+        SELECT row_label, seat_number,
+               EXISTS (
+                   SELECT 1 FROM bookings
+                   WHERE screening_id = ? AND seat_id = seats.id AND status = 'active'
+               ) AS occupied
+        FROM seats
+        WHERE hall_id = ?
+        ORDER BY row_label, seat_number
+        """,
+        (screening["id"], screening["hall_id"]),
+    ).fetchall()
