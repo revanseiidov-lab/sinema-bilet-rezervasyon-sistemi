@@ -73,9 +73,13 @@ def init_db_command():
 
 
 def get_movie(movie_id):
-    """Seans listesinin başlığı için filmi bul."""
+    """Kimliğe göre filmin katalog bilgilerini getir."""
     return get_db().execute(
-        "SELECT id, title FROM movies WHERE id = ?", (movie_id,)
+        """
+        SELECT id, title, genre, duration_minutes, description, release_year
+        FROM movies WHERE id = ?
+        """,
+        (movie_id,),
     ).fetchone()
 
 

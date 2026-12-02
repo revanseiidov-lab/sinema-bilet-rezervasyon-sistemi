@@ -16,7 +16,7 @@
       </a>
       <nav class="cinema-nav" aria-label="Ana menü">
         <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Ana Sayfa</a>
-        <a href="{{ url_for('movies') }}"{% if request.endpoint == 'movies' %} aria-current="page"{% endif %}>Filmler</a>
+        <a href="{{ url_for('movies') }}"{% if request.endpoint in ('movies', 'movie_detail') %} aria-current="page"{% endif %}>Filmler</a>
       </nav>
     </div>
   </header>

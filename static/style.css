@@ -170,3 +170,54 @@ p { color: #c4cbd8; line-height: 1.6; }
   .cinema-site .tile-meta { font-size: .75rem; }
   .catalog-page { padding-block: 34px 45px; }
 }
+
+.catalog-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(135px, 1fr) auto auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 30px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.catalog-field { display: grid; gap: 6px; min-width: 0; }
+.catalog-field label { font-size: .83rem; font-weight: 720; }
+.catalog-field :is(input, select) {
+  width: 100%;
+  min-height: 48px;
+  color: var(--text);
+  color-scheme: dark;
+  background: var(--surface);
+  padding: 9px 12px;
+  border: 1px solid #514d60;
+  border-radius: 8px;
+  font: inherit;
+}
+.catalog-field :is(input, select):focus-visible { outline: 2px solid #ffc48f; outline-offset: 2px; }
+.catalog-field input::placeholder { color: var(--muted); }
+.catalog-filter .cinema-button { padding-inline: 22px; cursor: pointer; }
+.filter-reset, .detail-back { display: inline-flex; align-items: center; min-height: 44px; color: #ffb7a2; text-underline-offset: 4px; font-weight: 650; font-size: .9rem; }
+.filter-reset { min-height: 48px; }
+.catalog-empty { padding: clamp(24px, 4vw, 48px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.catalog-empty h2 { margin: 0; font-size: 1.4rem; }
+.catalog-empty p { margin: 8px 0 0; }
+.film-title-link { color: inherit; text-decoration-color: #9e6d64; text-underline-offset: 4px; }
+.film-title-link:hover { color: #ffb7a2; }
+
+.movie-detail { max-width: 1050px; padding-block: 28px 72px; }
+.detail-back { gap: 9px; margin-bottom: 18px; }
+.detail-layout { display: grid; grid-template-columns: minmax(210px, .75fr) minmax(0, 1.3fr); gap: clamp(24px, 6vw, 82px); align-items: center; }
+.detail-layout .cinema-poster { border-radius: 13px; border: 1px solid var(--line); }
+.detail-copy h1 { margin: 0 0 15px; font: 500 clamp(2.45rem, 5.5vw, 5.25rem)/1 Georgia, "Times New Roman", serif; letter-spacing: -.06em; overflow-wrap: anywhere; }
+.detail-copy h2 { font-size: 1.12rem; margin: 28px 0 8px; }
+.detail-summary { max-width: 52ch; margin: 0 0 23px; }
+@media (max-width: 630px) {
+  .catalog-filter { grid-template-columns: minmax(0, 1fr) auto; }
+  .catalog-field:first-child { grid-column: 1 / -1; }
+  .filter-reset { grid-column: 1 / -1; min-height: 38px; }
+  .detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .detail-layout .cinema-poster { width: min(240px, 70%); }
+  .movie-detail { padding-block: 16px 50px; }
+}

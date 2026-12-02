@@ -103,3 +103,5 @@ Test, hata, inceleme ve metrik sonuçları yürütülen kontrollerin kanıtları
 Ana sayfa öne çıkan filmi ve seans bağlantısını sunar. Film kataloğunda altı kurgusal filme özgün afiş eklendi. Görseller yerel WebP dosyalarıdır. Afişi olmayan film, film bilgilerini ve seans bağlantısını korur.
 
 [Ürün Kanban panosu](https://github.com/users/revanseiidov-lab/projects/1/views/2) · [Görsel üretim kaydı](docs/Film_Artwork.md) · [Arayüz ve test kanıtları](evidence/product-improvements/home-catalog/)
+
+Katalogda film adı ve tür birlikte filtrelenebilir. Film başlıkları, özet ve seans bağlantısını içeren ayrıntı sayfasını açar. [Katalog gezinme kanıtları](evidence/product-improvements/catalog-navigation/)

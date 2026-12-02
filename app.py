@@ -3,6 +3,7 @@
 import os
 import secrets
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from flask import (
@@ -15,6 +16,12 @@ from db import (
 )
 from demo import seed_demo_command
 from film_art import FEATURED_FILM, poster_for
+
+
+def search_key(text):
+    """Türkçe başlıkları büyük harf ve aksan farklarından bağımsız karşılaştır."""
+    normalized = unicodedata.normalize("NFKD", text.casefold()).replace("ı", "i")
+    return "".join(char for char in normalized if not unicodedata.combining(char))
 
 
 def create_app(config=None):
@@ -55,7 +62,30 @@ def create_app(config=None):
         except sqlite3.Error:
             app.logger.exception("Film kataloğu okunamadı.")
             return render_template("movies.html", unavailable=True), 503
-        return render_template("movies.html", films=films)
+        query = request.args.get("q", "").strip()
+        genre = request.args.get("genre", "").strip()
+        genres = sorted({film["genre"] for film in films}, key=search_key)
+        needle = search_key(query)
+        matches = [
+            film for film in films
+            if (not genre or film["genre"] == genre)
+            and needle in search_key(film["title"])
+        ]
+        return render_template(
+            "movies.html", films=matches, genres=genres, query=query, genre=genre,
+        )
+
+    @app.get("/filmler/<int(max=9223372036854775807):movie_id>")
+    def movie_detail(movie_id):
+        """Filmin bilgilerini ve seans bağlantısını göster."""
+        try:
+            film = get_movie(movie_id)
+        except sqlite3.Error:
+            app.logger.exception("Film ayrıntısı okunamadı.")
+            return render_template("cinema_error.html", unavailable=True), 503
+        if film is None:
+            abort(404)
+        return render_template("movie_detail.html", film=film)
 
     @app.get("/filmler/<int(max=9223372036854775807):movie_id>/seanslar")
     def screenings(movie_id):

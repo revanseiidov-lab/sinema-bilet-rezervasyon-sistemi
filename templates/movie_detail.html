@@ -1,0 +1,19 @@
+{% extends "film_shell.html" %}
+{% from "film_tiles.html" import film_poster with context %}
+{% block title %}{{ film.title }} · Perde{% endblock %}
+{% block content %}
+  <article class="cinema-wrap movie-detail">
+    <a class="detail-back" href="{{ url_for('movies') }}"><span aria-hidden="true">←</span> Film Listesi</a>
+    <div class="detail-layout">
+      {{ film_poster(film, eager=true) }}
+      <div class="detail-copy">
+        <p class="cinema-kicker"><span aria-hidden="true"></span> {{ film.genre }}</p>
+        <h1>{{ film.title }}</h1>
+        <p class="hero-meta">{{ film.release_year }} <span aria-hidden="true">·</span> {{ film.duration_minutes }} dk</p>
+        <h2>Film Hakkında</h2>
+        <p class="detail-summary">{{ film.description }}</p>
+        <a class="cinema-button" href="{{ url_for('screenings', movie_id=film.id) }}">Seanslara Bak <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </article>
+{% endblock %}
