@@ -1,21 +1,21 @@
 {% extends "cinema_page.html" %}
 {% block title %}Koltuk Seçimi{% endblock %}
 {% block content %}
-  <a class="back-link" href="{{ url_for('seats', screening_id=screening.id) }}">Koltuk Planına Dön</a>
-  <h1>Koltuk Seçimi</h1>
-  <p>{{ screening.title }} · {{ screening.hall_name }} · {{ screening.start_label }}</p>
+  {% if screening %}
+    <a class="back-link" href="{{ url_for('seats', screening_id=screening.id) }}">Koltuk Planına Dön</a>
+  {% else %}
+    <a class="back-link" href="{{ url_for('movies') }}">Film Listesine Dön</a>
+  {% endif %}
+  <h1>Rezervasyon</h1>
+  {% if screening %}<p>{{ screening.title }} · {{ screening.hall_name }} · {{ screening.start_label }}</p>{% endif %}
   {% if error %}
     <p class="notice" role="alert">{{ error }}</p>
   {% else %}
     <p>Seçilen koltuk <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong></p>
-    {% if confirmed %}
-      <p class="notice" role="status">Koltuk seçiminiz doğrulandı. Rezervasyon kaydı henüz oluşturulmadı.</p>
-    {% else %}
-      <p>Bu form koltuk seçimini doğrular. Rezervasyon kaydı oluşturmaz.</p>
-      <form method="post" action="{{ url_for('reservation_form', screening_id=screening.id) }}">
-        <input type="hidden" name="seat_id" value="{{ seat.id }}">
-        <button class="button" type="submit">Seçimi Kontrol Et</button>
-      </form>
-    {% endif %}
+    <form method="post" action="{{ url_for('reservation_form', screening_id=screening.id) }}">
+      <input type="hidden" name="seat_id" value="{{ seat.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button" type="submit">Rezervasyonu Onayla</button>
+    </form>
   {% endif %}
 {% endblock %}

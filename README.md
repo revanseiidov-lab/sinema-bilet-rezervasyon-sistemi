@@ -4,7 +4,7 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Hafta 04: Film kataloğu, film bazında seans listesi ve seansa ait koltuk durumları doğrulandı. Rezervasyon sonraki haftada geliştirilecek.
+**Durum:** Hafta 05: Film kataloğu, seanslar, koltuk planı ve SQLite rezervasyon onayı doğrulandı.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
@@ -61,6 +61,12 @@ Geliştirme ortamında kurgusal seansları ve koltukları yüklemek için `pytho
 
 Ana sayfada **Filmleri Gör**, film kartında **Seansları Gör**, seans kartında **Koltukları Gör** bağlantısını kullanın. Koltuk durumu seçilen seansın aktif rezervasyonlarına göre hesaplanır.
 
+## Rezervasyon Akışı
+
+Koltuk planında **Müsait** bir yer seçin ve **Rezervasyonu Onayla** düğmesine basın. Onay ekranında rezervasyon kodu, film, seans ve koltuk gösterilir. Yeni rezervasyon SQLite dosyasına kaydedilir. Aynı seans ve koltuk için iki aktif kayıt oluşturulamaz. Uygulama rezervasyonda kişisel bilgi toplamaz.
+
+Yerel geliştirmede form doğrulaması için Flask başlatılırken bir oturum anahtarı üretilir. Birden çok süreç kullanılan kurulumda tüm süreçlere aynı gizli `CINEMA_SECRET_KEY` ortam değişkeni verilmelidir.
+
 ## Mevcut Proje Yapısı
 
 ```text
@@ -82,6 +88,8 @@ Hafta 02 için [ilerleme raporu](docs/Weekly_Progress_Week_02.md), [test raporu]
 Hafta 03 için [ilerleme raporu](docs/Weekly_Progress_Week_03.md), [test raporu](docs/Test_Results_Week_03.md), [veri modeli](docs/Data_Model_Week_03.pdf) ve [kanıtlar](evidence/week-03/) mevcuttur.
 
 Hafta 04 için [ilerleme raporu](docs/Weekly_Progress_Week_04.md), [test raporu](docs/Test_Results_Week_04.md), [tasarım eki](docs/Screening_Seat_Design_Week_04.pdf) ve [kanıtlar](evidence/week-04/) mevcuttur.
+
+Hafta 05 için [test ve ilerleme raporu](docs/Weekly_Progress_Week_05.md) ve [doğrulama kanıtları](evidence/week-05/) mevcuttur.
 
 ## SQA İlkesi
 Test sonuçları, hata kayıtları, kod incelemeleri ve kalite metrikleri ancak gerçekten uygulandığında ve kanıtları kaydedildiğinde raporlanacaktır. Haftalık Kanban ekran görüntüleri korunacaktır.

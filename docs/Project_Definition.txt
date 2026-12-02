@@ -2,8 +2,8 @@ PROJE TANIMI / PROJECT DEFINITION
 ================================
 Ders: YZM6301 - Yazılım Kalitesi
 Proje Adı: Sinema Bilet Rezervasyon Sistemi
-Belge Sürümü: 0.4 (Hafta 04)
-Durum: Film kataloğu, seans listesi, koltuk durumları ve SQLite veri modeli doğrulandı.
+Belge Sürümü: 0.5 (Hafta 05)
+Durum: Film, seans, koltuk ve SQLite rezervasyon akışı doğrulandı.
 
 BELGEDE YER ALAN İSİMLER
 Revan Seiidov
@@ -20,7 +20,7 @@ TEMEL İŞLEVLER
 FR-01: Film listesini görüntüleme (doğrulandı).
 FR-02: Seansları görüntüleme (doğrulandı).
 FR-03: Seansa ait müsait/dolu koltukları görüntüleme (doğrulandı).
-FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme (planlandı).
+FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme (doğrulandı).
 Opsiyonel: Rezervasyon iptali.
 
 ARAÇLAR (TOOLS)
@@ -30,13 +30,13 @@ PROJE İKONU (PROJECT ICON)
 Sinema bileti ve koltuk simgelerini birleştiren özgün ikon tasarımı planlanmaktadır. Nihai ikon henüz hazırlanmamıştır.
 
 VERİ MODELİ
-movies, halls, seats, screenings, bookings tabloları kurulmaktadır. SQLite aynı seans ve koltuk için ikinci aktif kaydı engeller. Rezervasyonun kullanıcı akışı gelecek haftalara aittir.
+movies, halls, seats, screenings, bookings tabloları kurulmaktadır. SQLite aynı seans ve koltuk için ikinci aktif kaydı engeller. Kullanıcı akışından oluşturulan aktif rezervasyon SQLite'ta saklanır.
 
 KAPSAM DIŞI (OUT OF SCOPE)
 Gerçek ödeme altyapısı, gerçek sinema servisleriyle entegrasyon, üretim ortamında kullanıma hazır ticari sistem.
 
 KALİTE VE DOĞRULAMA
-Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–04 sonuçları ilgili test raporlarında kayıtlıdır.
+Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–05 sonuçları ilgili test raporlarında kayıtlıdır.
 
 PROJE TAKİBİ
 8 haftalık DEV / DOC / SQA görevleri Kanban üzerinde takip edilecek; haftalık ekran görüntüleri ve ilerleme kanıtları saklanacaktır.

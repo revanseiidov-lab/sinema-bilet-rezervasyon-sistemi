@@ -1,5 +1,6 @@
 """SQLite bağlantısı, şema kurulumu ve sinema sorguları."""
 
+import secrets
 import sqlite3
 from pathlib import Path
 
@@ -122,3 +123,50 @@ def list_seats(screening):
         """,
         (screening["id"], screening["hall_id"]),
     ).fetchall()
+
+
+def create_booking(screening, seat_id):
+    """Aktif rezervasyon kaydet; koltuk doluysa None döndür."""
+    db = get_db()
+    with db:
+        for _ in range(3):
+            code = secrets.token_hex(16).upper()
+            inserted = db.execute(
+                """
+                INSERT INTO bookings (screening_id, seat_id, hall_id, confirmation_code)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT DO NOTHING
+                """,
+                (screening["id"], seat_id, screening["hall_id"], code),
+            )
+            if inserted.rowcount == 1:
+                return code
+
+            occupied = db.execute(
+                """
+                SELECT 1 FROM bookings
+                WHERE screening_id = ? AND seat_id = ? AND status = 'active'
+                """,
+                (screening["id"], seat_id),
+            ).fetchone()
+            if occupied:
+                return None
+    raise sqlite3.OperationalError("Benzersiz rezervasyon kodu oluşturulamadı.")
+
+
+def get_booking(code):
+    """Onay koduna ait kaydı ve gösterim bilgilerini getir."""
+    return get_db().execute(
+        """
+        SELECT confirmation_code, screenings.id AS screening_id, movies.title,
+               halls.name AS hall_name, seats.row_label, seats.seat_number,
+               COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
+        FROM bookings
+        JOIN screenings ON screenings.id = bookings.screening_id
+        JOIN movies ON movies.id = screenings.movie_id
+        JOIN halls ON halls.id = bookings.hall_id
+        JOIN seats ON seats.id = bookings.seat_id
+        WHERE confirmation_code = ? AND status = 'active'
+        """,
+        (code,),
+    ).fetchone()

@@ -70,3 +70,4 @@ p { color: #c4cbd8; line-height: 1.6; }
 .seat:has(.seat-link) { padding: 0; }
 .seat-link { display: grid; padding: 8px 10px; color: inherit; border-radius: 7px; }
 .seat-link:hover, .seat-link:focus-visible { background: #225447; }
+.booking-code { overflow-wrap: anywhere; }

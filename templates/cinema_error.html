@@ -7,6 +7,6 @@
     <p>Lütfen daha sonra tekrar deneyin.</p>
   {% else %}
     <h1>Sayfa Bulunamadı</h1>
-    <p>Aradığınız film veya seans bulunamadı.</p>
+    <p>{{ not_found_message | default('Aradığınız film veya seans bulunamadı.') }}</p>
   {% endif %}
 {% endblock %}

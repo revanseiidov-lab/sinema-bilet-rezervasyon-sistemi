@@ -1,0 +1,12 @@
+{% extends "cinema_page.html" %}
+{% block title %}Rezervasyon Onayı{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('seats', screening_id=booking.screening_id) }}">Koltuk Planına Dön</a>
+  <h1>Rezervasyon Onaylandı</h1>
+  <p>{{ booking.title }} · {{ booking.hall_name }} · {{ booking.start_label }}</p>
+  <p>Koltuk <strong>{{ booking.row_label }}{{ booking.seat_number }}</strong></p>
+  <section class="notice" aria-label="Rezervasyon kodu">
+    <h2>Rezervasyon kodu</h2>
+    <p><code class="booking-code">{{ booking.confirmation_code }}</code></p>
+  </section>
+{% endblock %}

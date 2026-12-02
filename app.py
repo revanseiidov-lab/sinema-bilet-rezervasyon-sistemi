@@ -1,13 +1,17 @@
 """Sinema Bilet Rezervasyon Sistemi — başlangıç Flask uygulaması."""
 
+import os
+import secrets
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request
+from flask import (
+    Flask, abort, make_response, redirect, render_template, request, session, url_for,
+)
 
 from db import (
-    close_db, get_movie, get_screening, init_db_command, list_movies,
-    list_screenings, list_seats,
+    close_db, create_booking, get_booking, get_movie, get_screening, init_db_command,
+    list_movies, list_screenings, list_seats,
 )
 from demo import seed_demo_command
 
@@ -16,7 +20,11 @@ def create_app(config=None):
     """Flask uygulamasını oluştur ve sayfa yollarını tanımla."""
     app = Flask(__name__)
 
-    app.config.from_mapping(DATABASE=Path(app.instance_path) / "cinema.sqlite3")
+    app.config.from_mapping(
+        DATABASE=Path(app.instance_path) / "cinema.sqlite3",
+        SECRET_KEY=os.environ.get("CINEMA_SECRET_KEY") or secrets.token_hex(32),
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
     if config is not None:
         app.config.update(config)
     app.teardown_appcontext(close_db)
@@ -69,8 +77,20 @@ def create_app(config=None):
         methods=["GET", "POST"],
     )
     def reservation_form(screening_id):
-        """Koltuk seçimini sunucuda doğrula ve form sonucunu göster."""
-        selection = request.form if request.method == "POST" else request.args
+        """Seçilen müsait koltuğu doğrula ve rezervasyonu oluştur."""
+        submitting = request.method == "POST"
+        if submitting:
+            sent_token = request.form.get("csrf_token", "")
+            saved_token = session.get("reservation_token", "")
+            if not saved_token or not secrets.compare_digest(
+                sent_token.encode("utf-8"), saved_token.encode("utf-8")
+            ):
+                return render_template(
+                    "reservation_form.html",
+                    error="Form doğrulanamadı. Koltuk planından tekrar deneyin.",
+                ), 400
+
+        selection = request.form if submitting else request.args
         seat_id = selection.get("seat_id", type=int)
         try:
             screening = get_screening(screening_id)
@@ -80,24 +100,47 @@ def create_app(config=None):
                 (row for row in list_seats(screening) if row["id"] == seat_id),
                 None,
             )
+            if seat is None:
+                return render_template(
+                    "reservation_form.html", screening=screening,
+                    error="Bu seans için geçerli bir koltuk seçin.",
+                ), 400
+            if not seat["occupied"] and submitting:
+                code = create_booking(screening, seat["id"])
+                if code is not None:
+                    return redirect(url_for("booking_confirmation", code=code), code=303)
+            if seat["occupied"] or submitting:
+                return render_template(
+                    "reservation_form.html", screening=screening,
+                    error="Bu koltuk dolu. Lütfen başka bir koltuk seçin.",
+                ), 409
         except sqlite3.Error:
-            app.logger.exception("Rezervasyon formu okunamadı.")
+            app.logger.exception("Rezervasyon işlemi tamamlanamadı.")
             return render_template("cinema_error.html", unavailable=True), 503
 
-        if seat is None:
-            return render_template(
-                "reservation_form.html", screening=screening,
-                error="Bu seans için geçerli bir koltuk seçin.",
-            ), 400
-        if seat["occupied"]:
-            return render_template(
-                "reservation_form.html", screening=screening,
-                error="Bu koltuk dolu. Lütfen başka bir koltuk seçin.",
-            ), 409
+        if "reservation_token" not in session:
+            session["reservation_token"] = secrets.token_urlsafe(32)
         return render_template(
             "reservation_form.html", screening=screening, seat=seat,
-            confirmed=request.method == "POST",
+            csrf_token=session["reservation_token"],
         )
+
+    @app.get("/rezervasyonlar/<code>")
+    def booking_confirmation(code):
+        """Kayıtlı rezervasyonun onay bilgilerini göster."""
+        try:
+            booking = get_booking(code)
+        except sqlite3.Error:
+            app.logger.exception("Rezervasyon onayı okunamadı.")
+            return render_template("cinema_error.html", unavailable=True), 503
+        if booking is None:
+            return render_template(
+                "cinema_error.html", not_found_message="Rezervasyon bulunamadı.",
+            ), 404
+        response = make_response(render_template("booking_confirmation.html", booking=booking))
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     @app.errorhandler(404)
     def not_found(_error):
