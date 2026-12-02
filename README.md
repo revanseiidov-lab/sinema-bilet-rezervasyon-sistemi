@@ -93,3 +93,5 @@ Hafta 05 için [test ve ilerleme raporu](docs/Weekly_Progress_Week_05.md) ve [do
 
 ## SQA İlkesi
 Test sonuçları, hata kayıtları, kod incelemeleri ve kalite metrikleri ancak gerçekten uygulandığında ve kanıtları kaydedildiğinde raporlanacaktır. Haftalık Kanban ekran görüntüleri korunacaktır.
+
+Hafta 06 için [birleşik regresyon raporu](docs/Test_Results_Week_06.md) ve [kanıtlar](evidence/week-06/) mevcuttur.

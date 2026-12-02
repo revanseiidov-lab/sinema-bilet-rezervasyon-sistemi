@@ -86,7 +86,7 @@ def create_app(config=None):
                 sent_token.encode("utf-8"), saved_token.encode("utf-8")
             ):
                 return render_template(
-                    "reservation_form.html",
+                    "reservation_form.html", screening_id=screening_id,
                     error="Form doğrulanamadı. Koltuk planından tekrar deneyin.",
                 ), 400
 

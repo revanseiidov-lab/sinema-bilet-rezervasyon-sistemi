@@ -3,8 +3,8 @@
 {% block content %}
   {% if screening %}
     <a class="back-link" href="{{ url_for('seats', screening_id=screening.id) }}">Koltuk Planına Dön</a>
-  {% else %}
-    <a class="back-link" href="{{ url_for('movies') }}">Film Listesine Dön</a>
+  {% elif screening_id is defined %}
+    <a class="back-link" href="{{ url_for('seats', screening_id=screening_id) }}">Koltuk Planına Dön</a>
   {% endif %}
   <h1>Rezervasyon</h1>
   {% if screening %}<p>{{ screening.title }} · {{ screening.hall_name }} · {{ screening.start_label }}</p>{% endif %}
