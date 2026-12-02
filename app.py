@@ -7,9 +7,10 @@ import unicodedata
 from pathlib import Path
 
 from flask import (
-    Flask, abort, make_response, redirect, render_template, request, session, url_for,
+    Flask, abort, make_response, redirect, render_template, request, url_for,
 )
 
+from auth import auth, csrf_token, valid_csrf
 from db import (
     close_db, create_booking, get_booking, get_movie, get_screening, init_db_command,
     list_movies, list_screenings, list_seats,
@@ -32,10 +33,12 @@ def create_app(config=None):
         DATABASE=Path(app.instance_path) / "cinema.sqlite3",
         SECRET_KEY=os.environ.get("CINEMA_SECRET_KEY") or secrets.token_hex(32),
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("CINEMA_SECURE_COOKIE") == "1",
     )
     if config is not None:
         app.config.update(config)
     app.teardown_appcontext(close_db)
+    app.register_blueprint(auth)
     app.cli.add_command(init_db_command)
     app.cli.add_command(seed_demo_command)
     app.add_template_global(poster_for)
@@ -120,16 +123,11 @@ def create_app(config=None):
     def reservation_form(screening_id):
         """Seçilen müsait koltuğu doğrula ve rezervasyonu oluştur."""
         submitting = request.method == "POST"
-        if submitting:
-            sent_token = request.form.get("csrf_token", "")
-            saved_token = session.get("reservation_token", "")
-            if not saved_token or not secrets.compare_digest(
-                sent_token.encode("utf-8"), saved_token.encode("utf-8")
-            ):
-                return render_template(
-                    "reservation_form.html", screening_id=screening_id,
-                    error="Form doğrulanamadı. Koltuk planından tekrar deneyin.",
-                ), 400
+        if submitting and not valid_csrf():
+            return render_template(
+                "reservation_form.html", screening_id=screening_id,
+                error="Form doğrulanamadı. Koltuk planından tekrar deneyin.",
+            ), 400
 
         selection = request.form if submitting else request.args
         seat_id = selection.get("seat_id", type=int)
@@ -159,11 +157,9 @@ def create_app(config=None):
             app.logger.exception("Rezervasyon işlemi tamamlanamadı.")
             return render_template("cinema_error.html", unavailable=True), 503
 
-        if "reservation_token" not in session:
-            session["reservation_token"] = secrets.token_urlsafe(32)
         return render_template(
             "reservation_form.html", screening=screening, seat=seat,
-            csrf_token=session["reservation_token"],
+            csrf_token=csrf_token(),
         )
 
     @app.get("/rezervasyonlar/<code>")

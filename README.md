@@ -105,3 +105,11 @@ Ana sayfa öne çıkan filmi ve seans bağlantısını sunar. Film kataloğunda 
 [Ürün Kanban panosu](https://github.com/users/revanseiidov-lab/projects/1/views/2) · [Görsel üretim kaydı](docs/Film_Artwork.md) · [Arayüz ve test kanıtları](evidence/product-improvements/home-catalog/)
 
 Katalogda film adı ve tür birlikte filtrelenebilir. Film başlıkları, özet ve seans bağlantısını içeren ayrıntı sayfasını açar. [Katalog gezinme kanıtları](evidence/product-improvements/catalog-navigation/)
+
+### Kullanıcı Hesabı
+
+**Giriş Yap** bağlantısından giriş ekranı, **Hesap Oluştur** bağlantısından kayıt ekranı açılır. Hesap için kullanıcı adı ve parola yeterlidir. Kayıt sonrası giriş yapın. **Hesabım** ekranından çıkış yapılır.
+
+Daha önce kurulmuş SQLite dosyasında `python3 -m flask --app app init-db` komutunu yeniden çalıştırın. Bu adım `users` tablosunu ekler ve önceki film ve rezervasyonları korur. Parolalar tuzlu PBKDF2-HMAC-SHA256 özeti olarak saklanır. HTTPS üzerinden çalışan bir kurulumda `CINEMA_SECURE_COOKIE=1` seçeneği oturum çerezini HTTPS ile sınırlar.
+
+[Hesap ekranları ve test kanıtları](evidence/product-improvements/accounts/)

@@ -17,6 +17,11 @@
       <nav class="cinema-nav" aria-label="Ana menü">
         <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Ana Sayfa</a>
         <a href="{{ url_for('movies') }}"{% if request.endpoint in ('movies', 'movie_detail') %} aria-current="page"{% endif %}>Filmler</a>
+        {% if g.user %}
+          <a class="account-nav-link" href="{{ url_for('auth.account') }}"{% if request.endpoint == 'auth.account' %} aria-current="page"{% endif %}>Hesabım</a>
+        {% else %}
+          <a class="account-nav-link" href="{{ url_for('auth.login') }}"{% if request.endpoint in ('auth.login', 'auth.register') %} aria-current="page"{% endif %}>Giriş Yap</a>
+        {% endif %}
       </nav>
     </div>
   </header>

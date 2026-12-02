@@ -15,3 +15,12 @@
 - **Düzeltme:** Form hatası sayfasına rota üzerinden seans kimliği verildi ve bağlantı aynı koltuk planına yönlendirildi.
 - **Tekrar test:** `test_customer_journey_and_conflict_recovery` düzeltme öncesi ilgili bağlantı kontrolünde FAIL, düzeltme sonrası PASS. Tam regresyon 48 PASS. [Pytest çıktısı](../evidence/week-06/pytest-results.txt)
 - **Durum:** Düzeltildi ve doğrulandı.
+
+## DEF-AUTH-01 · macOS Python 3.9 ile parola özeti uyumluluğu
+
+- **Yeniden üretme:** Python 3.9.6 ortamında Werkzeug varsayılan parola özeti ile hesap modülünü yükleyin.
+- **Beklenen:** Uygulama ve testler yüklenir.
+- **Gözlenen:** Kullanılan Python dağıtımında `hashlib.scrypt` eksikti. İlk pytest çalıştırmasında test toplama durdu.
+- **Düzeltme:** Werkzeug ile açıkça tuzlu PBKDF2-HMAC-SHA256 ve 600.000 yineleme kullanıldı.
+- **Tekrar test:** 65 PASS. Kayıt, parola özeti ve giriş yerel ortamda doğrulandı. [Kanıt](../evidence/product-improvements/accounts/)
+- **Durum:** Düzeltildi ve doğrulandı.

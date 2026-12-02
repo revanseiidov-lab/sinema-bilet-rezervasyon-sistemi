@@ -45,7 +45,7 @@ def test_init_creates_all_tables_and_enables_foreign_keys(app):
         db = get_db()
         tables = db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         assert {row["name"] for row in tables} == {
-            "movies", "halls", "seats", "screenings", "bookings",
+            "movies", "halls", "seats", "screenings", "bookings", "users",
         }
         assert db.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
