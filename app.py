@@ -14,6 +14,7 @@ from db import (
     list_movies, list_screenings, list_seats,
 )
 from demo import seed_demo_command
+from film_art import FEATURED_FILM, poster_for
 
 
 def create_app(config=None):
@@ -30,11 +31,21 @@ def create_app(config=None):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
     app.cli.add_command(seed_demo_command)
+    app.add_template_global(poster_for)
 
     @app.get("/")
     def home():
-        """Ana sayfayı göster."""
-        return render_template("index.html")
+        """İzlenebilecek filmleri ve seans bağlantılarını göster."""
+        try:
+            films = list_movies()
+        except sqlite3.Error:
+            app.logger.warning("Ana sayfada film kataloğu okunamadı.")
+            films = []
+        featured = next(
+            (film for film in films if (film["title"], film["release_year"]) == FEATURED_FILM),
+            None,
+        )
+        return render_template("index.html", featured=featured, films=films)
 
     @app.get("/filmler")
     def movies():

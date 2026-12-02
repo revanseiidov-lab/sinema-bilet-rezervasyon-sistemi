@@ -1,0 +1,29 @@
+{% macro film_tile(film, compact=false) %}
+  {% set poster = poster_for(film) %}
+  {% if compact %}
+    <li class="cinema-tile cinema-tile-compact">
+      <a class="compact-film-link" href="{{ url_for('screenings', movie_id=film.id) }}" aria-label="{{ film.title }} – Seansları Gör">
+  {% else %}
+    <li class="cinema-tile">
+  {% endif %}
+  <div class="cinema-poster">
+    {% if poster %}
+      <img src="{{ url_for('static', filename=poster) }}" alt="" width="640" height="960" loading="lazy" decoding="async">
+    {% else %}
+      <span class="poster-placeholder">Afiş yakında</span>
+    {% endif %}
+  </div>
+  <div class="cinema-tile-info">
+    {% if compact %}
+      <h3>{{ film.title }}</h3>
+      <p class="tile-meta">{{ film.genre }} <span aria-hidden="true">·</span> {{ film.duration_minutes }} dk</p>
+    {% else %}
+      <h2>{{ film.title }}</h2>
+      <p class="tile-meta">{{ film.genre }} <span aria-hidden="true">·</span> {{ film.duration_minutes }} dk <span aria-hidden="true">·</span> {{ film.release_year }}</p>
+      <p class="tile-description">{{ film.description }}</p>
+      <a class="tile-seance-link" href="{{ url_for('screenings', movie_id=film.id) }}">Seansları Gör<span class="sr-only">: {{ film.title }}</span><span aria-hidden="true">↗</span></a>
+    {% endif %}
+  </div>
+  {% if compact %}</a>{% endif %}
+  </li>
+{% endmacro %}

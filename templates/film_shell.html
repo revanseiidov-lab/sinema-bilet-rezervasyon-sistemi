@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Perde · Sinema Bilet Rezervasyon Sistemi{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="cinema-site">
+  <a class="skip-link" href="#main-content">İçeriğe Geç</a>
+  <header class="cinema-header">
+    <div class="cinema-wrap cinema-header-inner">
+      <a class="cinema-brand" href="{{ url_for('home') }}" aria-label="Perde ana sayfa">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>perde<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="cinema-nav" aria-label="Ana menü">
+        <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Ana Sayfa</a>
+        <a href="{{ url_for('movies') }}"{% if request.endpoint == 'movies' %} aria-current="page"{% endif %}>Filmler</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="cinema-footer">
+    <div class="cinema-wrap">
+      <span>Perde · Sinema Bilet Rezervasyon Sistemi</span>
+    </div>
+  </footer>
+</body>
+</html>

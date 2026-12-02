@@ -97,3 +97,9 @@ Hafta 07 için [kalite metrikleri](docs/Quality_Metrics_Week_07.md), [iç deneti
 
 ## SQA İlkesi
 Test, hata, inceleme ve metrik sonuçları yürütülen kontrollerin kanıtlarına dayanır. Haftalık Kanban ekran görüntüleri korunur.
+
+## Ürün İyileştirmeleri
+
+Ana sayfa öne çıkan filmi ve seans bağlantısını sunar. Film kataloğunda altı kurgusal filme özgün afiş eklendi. Görseller yerel WebP dosyalarıdır. Afişi olmayan film, film bilgilerini ve seans bağlantısını korur.
+
+[Ürün Kanban panosu](https://github.com/users/revanseiidov-lab/projects/1/views/2) · [Görsel üretim kaydı](docs/Film_Artwork.md) · [Arayüz ve test kanıtları](evidence/product-improvements/home-catalog/)

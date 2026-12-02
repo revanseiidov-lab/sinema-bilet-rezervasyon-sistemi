@@ -1,21 +1,42 @@
-<!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sinema Bilet Rezervasyon Sistemi</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <main class="container">
-    <span class="eyebrow">YZM6301 · Yazılım Kalitesi</span>
-    <h1>Sinema Bilet Rezervasyon Sistemi</h1>
-    <p>Filmleri, seansları ve koltuk durumunu keşfedin.</p>
-    <a class="button" href="{{ url_for('movies') }}">Filmleri Gör</a>
-    <section class="notice" aria-label="Proje durumu">
-      <h2>Prototip geliştiriliyor</h2>
-      <p>Seansları inceleyin, müsait bir koltuk seçin ve rezervasyon kodunuzu alın.</p>
+{% extends "film_shell.html" %}
+{% from "film_tiles.html" import film_tile with context %}
+{% block content %}
+  <section class="cinema-hero{% if not featured %} cinema-hero-empty{% endif %}"{% if featured %} aria-labelledby="featured-title"{% endif %}>
+    {% if featured %}
+      <img class="hero-backdrop" src="{{ url_for('static', filename='posters/kiyidaki-fener-hero.webp') }}" alt="" width="1500" height="750" fetchpriority="high">
+    {% endif %}
+    <div class="cinema-wrap hero-inner">
+      <div class="hero-copy">
+        {% if featured %}
+          <p class="cinema-kicker"><span aria-hidden="true"></span> Öne Çıkan Film</p>
+          <h1 id="featured-title">{{ featured.title }}</h1>
+          <p class="hero-meta">{{ featured.genre }} <span aria-hidden="true">·</span> {{ featured.duration_minutes }} dk <span aria-hidden="true">·</span> {{ featured.release_year }}</p>
+          <p class="hero-description">{{ featured.description }}</p>
+          <div class="hero-actions">
+            <a class="cinema-button" href="{{ url_for('screenings', movie_id=featured.id) }}">Seanslara Bak <span aria-hidden="true">→</span></a>
+            <a class="cinema-button cinema-button-outline" href="{{ url_for('movies') }}">Tüm Filmler</a>
+          </div>
+        {% else %}
+          <h1>Sinema Bilet Rezervasyon Sistemi</h1>
+          <p class="hero-description">Filmleri keşfedin, seansınızı seçin ve yerinizi ayırın.</p>
+          <div class="hero-actions">
+            <a class="cinema-button" href="{{ url_for('movies') }}">Filmleri Gör <span aria-hidden="true">→</span></a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% if films %}
+    <section class="cinema-wrap home-films" aria-labelledby="film-selection-title">
+      <div class="cinema-section-heading">
+        <h2 id="film-selection-title">Film Seçkisi</h2>
+        <a href="{{ url_for('movies') }}">Tüm Filmler <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="cinema-tiles cinema-tiles-compact">
+        {% for film in films[:6] %}
+          {{ film_tile(film, compact=true) }}
+        {% endfor %}
+      </ul>
     </section>
-  </main>
-</body>
-</html>
+  {% endif %}
+{% endblock %}
