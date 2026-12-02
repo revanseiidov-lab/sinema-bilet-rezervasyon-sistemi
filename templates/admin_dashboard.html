@@ -1,0 +1,21 @@
+{% extends "film_shell.html" %}
+{% block title %}Yönetim Paneli · Perde{% endblock %}
+{% block content %}
+  <section class="cinema-wrap admin-dashboard">
+    {% if denied %}
+      <h1>Erişim Reddedildi</h1>
+      <p>Bu sayfayı yalnızca yöneticiler açabilir.</p>
+      <a class="cinema-button" href="{{ url_for('auth.account') }}">Hesabıma Dön</a>
+    {% else %}
+      <h1>Yönetim Paneli</h1>
+      <p>Katalog, seans ve rezervasyon özeti</p>
+      <dl class="admin-summary">
+        <div><dt>Filmler</dt><dd>{{ summary.movies }}</dd></div>
+        <div><dt>Salonlar</dt><dd>{{ summary.halls }}</dd></div>
+        <div><dt>Seanslar</dt><dd>{{ summary.screenings }}</dd></div>
+        <div><dt>Aktif Rezervasyonlar</dt><dd>{{ summary.active_bookings }}</dd></div>
+      </dl>
+      <a class="cinema-button cinema-button-outline" href="{{ url_for('auth.account') }}">Hesabım</a>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -132,3 +132,68 @@ def test_initialization_adds_users_without_changing_legacy_movies_or_bookings(ap
         assert [tuple(row) for row in db.execute("SELECT * FROM movies ORDER BY id")] == films
         assert [tuple(row) for row in db.execute("SELECT * FROM bookings ORDER BY id")] == bookings
         assert db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0
+
+
+def test_admin_cli_creates_admin_and_login_opens_dashboard(app):
+    runner = app.test_cli_runner()
+    created = runner.invoke(args=["create-admin", "Perde_Admin"], input=f"{PASSWORD}\n{PASSWORD}\n")
+    assert created.exit_code == 0, created.output
+    assert PASSWORD not in created.output
+
+    client = app.test_client()
+    assert client.get("/yonetim").headers["Location"] == "/giris"
+    login = submit_credentials(client, "/giris", "Perde_Admin")
+    assert login.status_code == 303
+    assert login.headers["Location"] == "/yonetim"
+    response = client.get("/yonetim")
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    page = response.get_data(as_text=True)
+    assert "Yönetim Paneli" in page
+    assert "<dt>Filmler</dt><dd>6</dd>" in page
+    assert "<dt>Seanslar</dt><dd>7</dd>" in page
+
+
+def test_registration_cannot_grant_admin_and_cli_cannot_overwrite_existing_user(app):
+    client = app.test_client()
+    response = client.post("/kayit", data={
+        "username": "normal", "password": PASSWORD, "role": "admin",
+        "csrf_token": token_for(client, "/kayit"),
+    })
+    assert response.status_code == 303
+    other_password = "FarkliParola-49"
+    duplicate = app.test_cli_runner().invoke(
+        args=["create-admin", "Normal"], input=f"{other_password}\n{other_password}\n",
+    )
+    assert duplicate.exit_code != 0
+    assert "zaten kullanılıyor" in duplicate.output
+    login = submit_credentials(client, "/giris", "normal")
+    assert login.headers["Location"] == "/hesabim"
+    response = client.get("/yonetim")
+    assert response.status_code == 403
+    assert "yalnızca yöneticiler" in response.get_data(as_text=True)
+
+
+def test_role_migration_preserves_existing_account_and_defaults_to_viewer(app):
+    client = app.test_client()
+    assert submit_credentials(client, "/kayit", "EskiHesap").status_code == 303
+    with app.app_context():
+        db = get_db()
+        with db:
+            db.execute("ALTER TABLE users RENAME TO users_new")
+            db.execute("""
+                CREATE TABLE users (
+                    id INTEGER PRIMARY KEY, username TEXT NOT NULL,
+                    username_key TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL
+                )
+            """)
+            db.execute("INSERT INTO users SELECT id, username, username_key, password_hash FROM users_new")
+            db.execute("DROP TABLE users_new")
+        existing = tuple(db.execute("SELECT * FROM users").fetchone())
+
+    for _ in range(2):
+        assert app.test_cli_runner().invoke(args=["init-db"]).exit_code == 0
+    with app.app_context():
+        assert tuple(get_db().execute("SELECT * FROM users").fetchone()) == (*existing, "viewer")
+        assert get_db().execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 1
+    assert submit_credentials(client, "/giris", "EskiHesap").headers["Location"] == "/hesabim"

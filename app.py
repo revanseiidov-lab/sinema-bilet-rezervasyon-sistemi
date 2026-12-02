@@ -10,7 +10,7 @@ from flask import (
     Flask, abort, make_response, redirect, render_template, request, url_for,
 )
 
-from auth import auth, csrf_token, valid_csrf
+from auth import auth, create_admin_command, csrf_token, valid_csrf
 from db import (
     close_db, create_booking, get_booking, get_movie, get_screening, init_db_command,
     list_movies, list_screenings, list_seats,
@@ -40,6 +40,7 @@ def create_app(config=None):
     app.teardown_appcontext(close_db)
     app.register_blueprint(auth)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(create_admin_command)
     app.cli.add_command(seed_demo_command)
     app.add_template_global(poster_for)
 

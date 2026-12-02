@@ -113,3 +113,11 @@ Katalogda film adı ve tür birlikte filtrelenebilir. Film başlıkları, özet 
 Daha önce kurulmuş SQLite dosyasında `python3 -m flask --app app init-db` komutunu yeniden çalıştırın. Bu adım `users` tablosunu ekler ve önceki film ve rezervasyonları korur. Parolalar tuzlu PBKDF2-HMAC-SHA256 özeti olarak saklanır. HTTPS üzerinden çalışan bir kurulumda `CINEMA_SECURE_COOKIE=1` seçeneği oturum çerezini HTTPS ile sınırlar.
 
 [Hesap ekranları ve test kanıtları](evidence/product-improvements/accounts/)
+
+### Yönetici Hesabı
+
+Yönetici hesabı yerel terminalden `python3 -m flask --app app create-admin KULLANICI_ADI` komutuyla oluşturulur. Parola gizli olarak iki kez istenir. Komut mevcut bir hesabın üzerine yazmaz. Kayıt ekranı yalnızca izleyici hesabı oluşturur.
+
+Yönetici, girişten sonra yalnızca yöneticilere açık **Yönetim Paneli** ekranında film, salon, seans ve aktif rezervasyon sayılarını görebilir. Panel mevcut sürümde salt okunurdur. Uygulama, var olan SQLite hesabı için `init-db` sırasında varsayılan izleyici rolünü ekler.
+
+[Yönetici erişim testleri](evidence/product-improvements/admin/)

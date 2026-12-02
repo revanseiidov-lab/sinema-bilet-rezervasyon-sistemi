@@ -4,13 +4,15 @@ import secrets
 import sqlite3
 import unicodedata
 
+import click
 from flask import (
     Blueprint, current_app, flash, g, redirect, render_template, request,
     session, url_for,
 )
+from flask.cli import with_appcontext
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_db
+from db import get_db, init_db
 
 
 auth = Blueprint("auth", __name__)
@@ -50,7 +52,7 @@ def load_account():
     if user_id is not None:
         try:
             g.user = get_db().execute(
-                "SELECT id, username FROM users WHERE id = ?", (user_id,)
+                "SELECT id, username, role FROM users WHERE id = ?", (user_id,)
             ).fetchone()
         except sqlite3.Error:
             return unavailable()
@@ -59,7 +61,11 @@ def load_account():
 
 
 def entered_username():
-    return unicodedata.normalize("NFKC", request.form.get("username", "")).strip()
+    return normalize_username(request.form.get("username", ""))
+
+
+def normalize_username(username):
+    return unicodedata.normalize("NFKC", username).strip()
 
 
 def valid_username(username):
@@ -95,19 +101,10 @@ def register():
         ), 400
 
     try:
-        password_hash = generate_password_hash(password, method=PASSWORD_HASH_METHOD)
-        db = get_db()
-        with db:
-            inserted = db.execute(
-                """
-                INSERT INTO users (username, username_key, password_hash)
-                VALUES (?, ?, ?) ON CONFLICT(username_key) DO NOTHING
-                """,
-                (username, username.casefold(), password_hash),
-            )
+        created = insert_user(username, password)
     except sqlite3.Error:
         return unavailable()
-    if inserted.rowcount != 1:
+    if not created:
         return render_template(
             "auth_form.html", mode="register", token=csrf_token(),
             username=username, error="Bu kullanıcı adı zaten kullanılıyor.",
@@ -136,7 +133,7 @@ def login():
     if valid_username(username):
         try:
             user = get_db().execute(
-                "SELECT id, password_hash FROM users WHERE username_key = ?",
+                "SELECT id, password_hash, role FROM users WHERE username_key = ?",
                 (username.casefold(),),
             ).fetchone()
         except sqlite3.Error:
@@ -151,7 +148,8 @@ def login():
 
     session.clear()
     session["user_id"] = user["id"]
-    return redirect(url_for("auth.account"), code=303)
+    destination = "auth.admin_dashboard" if user["role"] == "admin" else "auth.account"
+    return redirect(url_for(destination), code=303)
 
 
 @auth.get("/hesabim")
@@ -172,3 +170,62 @@ def logout():
         ), 400
     session.clear()
     return redirect(url_for("home"), code=303)
+
+
+def insert_user(username, password, role="viewer"):
+    """Yeni hesap ekle; mevcut hesabın rolünü veya parolasını değiştirme."""
+    password_hash = generate_password_hash(password, method=PASSWORD_HASH_METHOD)
+    db = get_db()
+    with db:
+        inserted = db.execute(
+            """
+            INSERT INTO users (username, username_key, password_hash, role)
+            VALUES (?, ?, ?, ?) ON CONFLICT(username_key) DO NOTHING
+            """,
+            (username, username.casefold(), password_hash, role),
+        )
+    return inserted.rowcount == 1
+
+
+@click.command("create-admin")
+@click.argument("username")
+@click.password_option()
+@with_appcontext
+def create_admin_command(username, password):
+    """Yerel yönetici hesabı oluştur; parolayı ekranda gösterme."""
+    username = normalize_username(username)
+    if not valid_username(username):
+        raise click.ClickException("Kullanıcı adı 3–30 harf, rakam veya alt çizgi içermelidir.")
+    if not 8 <= len(password) <= 128:
+        raise click.ClickException("Parola 8–128 karakter olmalıdır.")
+    try:
+        init_db()
+        created = insert_user(username, password, role="admin")
+    except sqlite3.Error:
+        raise click.ClickException("Yönetici hesabı kaydedilemedi.") from None
+    if not created:
+        raise click.ClickException("Bu kullanıcı adı zaten kullanılıyor.")
+    click.echo(f"Yönetici hesabı oluşturuldu: {username}")
+
+
+@auth.get("/yonetim")
+def admin_dashboard():
+    """Katalog, seans ve aktif rezervasyon sayılarını yöneticilere göster."""
+    if g.user is None:
+        return redirect(url_for("auth.login"))
+    if g.user["role"] != "admin":
+        return render_template("admin_dashboard.html", denied=True), 403
+    try:
+        summary = get_db().execute(
+            """
+            SELECT (SELECT COUNT(*) FROM movies) AS movies,
+                   (SELECT COUNT(*) FROM halls) AS halls,
+                   (SELECT COUNT(*) FROM screenings) AS screenings,
+                   (SELECT COUNT(*) FROM bookings WHERE status = 'active') AS active_bookings
+            """
+        ).fetchone()
+    except sqlite3.Error:
+        return unavailable()
+    return render_template("admin_dashboard.html", summary=summary), {
+        "Cache-Control": "no-store",
+    }

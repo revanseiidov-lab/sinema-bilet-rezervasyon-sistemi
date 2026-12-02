@@ -7,8 +7,13 @@
       {% if error %}<p class="account-message account-error" role="alert">{{ error }}</p>{% endif %}
       {% if g.user %}
         <p><strong>Kullanıcı adı:</strong> {{ g.user.username }}</p>
+        {% if g.user.role == 'admin' %}<p><strong>Rol:</strong> Yönetici</p>{% endif %}
         <div class="account-actions">
-          <a class="cinema-button" href="{{ url_for('movies') }}">Filmleri Gör</a>
+          {% if g.user.role == 'admin' %}
+            <a class="cinema-button" href="{{ url_for('auth.admin_dashboard') }}">Yönetim Paneli</a>
+          {% else %}
+            <a class="cinema-button" href="{{ url_for('movies') }}">Filmleri Gör</a>
+          {% endif %}
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ token }}">
             <button class="cinema-button cinema-button-outline" type="submit">Çıkış Yap</button>

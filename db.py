@@ -43,6 +43,12 @@ def init_db():
     with connection:
         # executescript yeni işlemi betik içinde başlatır.
         connection.executescript("BEGIN IMMEDIATE;\n" + schema)
+        user_columns = {row["name"] for row in connection.execute("PRAGMA table_info(users)")}
+        if "role" not in user_columns:
+            connection.execute("""
+                ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'viewer'
+                CHECK (role IN ('viewer', 'admin'))
+            """)
         connection.executemany(
             """
             INSERT INTO movies (title, genre, duration_minutes, description, release_year)

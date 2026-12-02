@@ -261,3 +261,20 @@ p { color: #c4cbd8; line-height: 1.6; }
   .cinema-nav a { font-size: .82rem; }
   .cinema-nav a.account-nav-link { padding-inline: 7px; }
 }
+
+.admin-dashboard { max-width: 1050px; padding-block: clamp(36px, 6vw, 76px); }
+.admin-dashboard h1 { margin: 0 0 12px; letter-spacing: -.055em; }
+.admin-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.admin-summary div {
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.admin-summary dt { color: var(--muted); }
+.admin-summary dd { margin: 6px 0 0; color: #ffb7a2; font-size: 2rem; font-weight: 800; }
