@@ -1,0 +1,8 @@
+İncelenen kaynak: git archive 2d91644
+Python 3.9.6
+No broken requirements found.
+Örnek seanslar ve koltuklar hazır.
+Örnek seanslar ve koltuklar hazır.
+İki örnek kurulum: 6 film, 7 seans, 18 koltuk, 1 örnek rezervasyon.
+Gerçek yerel HTTP: ana sayfa → katalog → seans → koltuk → rezervasyon onayı, PASS.
+Onay sonrası: 2 kayıt (1 örnek + 1 yeni). SQLite bütünlüğü: ok. Yabancı anahtar ihlali: 0.

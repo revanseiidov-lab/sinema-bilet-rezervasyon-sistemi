@@ -4,12 +4,12 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Hafta 05: Film kataloğu, seanslar, koltuk planı ve SQLite rezervasyon onayı doğrulandı.
+**Durum:** Hafta 07: Rezervasyon akışı temiz kaynak kopyasından doğrulandı. Kalite metrikleri ve iç denetim tamamlandı.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
 
-**Planlanan teknolojiler:** Python, Flask, SQLite, HTML, CSS, pytest.
+**Teknolojiler:** Python, Flask, SQLite, HTML, CSS, pytest.
 
 ## Proje Takibi
 - [8 haftalık Kanban panosu (GitHub Projects)](https://github.com/users/revanseiidov-lab/projects/1/views/1)
@@ -17,14 +17,14 @@ Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygu
 - [Proje tanım belgesi](docs/Project_Definition.txt)
 - [Kanban ve haftalık teslim yönergesi](docs/Kanban_Haftalik_Takip.md)
 
-## Planlanan Temel Fonksiyonlar
+## Doğrulanan Temel Fonksiyonlar
 1. Film listesi
 2. Seans listesi
 3. Koltuk durumlarını görüntüleme
 4. Rezervasyon oluşturma ve onay kodu üretme
 5. Aynı seans ve koltuk için birden fazla aktif rezervasyonu engelleme
 
-> Bu liste planlanan kapsamdır; tamamlanmış özellik iddiası değildir.
+Bu işlevlerin doğrulama kanıtları [gereksinim-test eşlemesinde](docs/Quality_Metrics_Week_07.md) yer alır.
 
 ## Kurulum ve Çalıştırma (macOS / Linux)
 
@@ -91,7 +91,9 @@ Hafta 04 için [ilerleme raporu](docs/Weekly_Progress_Week_04.md), [test raporu]
 
 Hafta 05 için [test ve ilerleme raporu](docs/Weekly_Progress_Week_05.md) ve [doğrulama kanıtları](evidence/week-05/) mevcuttur.
 
-## SQA İlkesi
-Test sonuçları, hata kayıtları, kod incelemeleri ve kalite metrikleri ancak gerçekten uygulandığında ve kanıtları kaydedildiğinde raporlanacaktır. Haftalık Kanban ekran görüntüleri korunacaktır.
-
 Hafta 06 için [birleşik regresyon raporu](docs/Test_Results_Week_06.md) ve [kanıtlar](evidence/week-06/) mevcuttur.
+
+Hafta 07 için [kalite metrikleri](docs/Quality_Metrics_Week_07.md), [iç denetim](docs/Quality_Audit_Week_07.md) ve [doğrulama kanıtları](evidence/week-07/) mevcuttur.
+
+## SQA İlkesi
+Test, hata, inceleme ve metrik sonuçları yürütülen kontrollerin kanıtlarına dayanır. Haftalık Kanban ekran görüntüleri korunur.
