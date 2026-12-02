@@ -15,14 +15,21 @@
         <ul class="seat-row" aria-label="{{ row_label }} sırası">
           {% for seat in row %}
             <li class="seat {{ 'occupied' if seat.occupied else 'available' }}">
-              <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
-              <span>{{ 'Dolu' if seat.occupied else 'Müsait' }}</span>
+              {% if seat.occupied %}
+                <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
+                <span>Dolu</span>
+              {% else %}
+                <a class="seat-link" href="{{ url_for('reservation_form', screening_id=screening.id, seat_id=seat.id) }}">
+                  <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
+                  <span>Müsait</span>
+                </a>
+              {% endif %}
             </li>
           {% endfor %}
         </ul>
       {% endfor %}
     </section>
-    <p>Rezervasyon henüz açık değildir.</p>
+    <p>Seçiminizi kontrol etmek için müsait bir koltuğa tıklayın.</p>
   {% else %}
     <p class="notice">Bu salon için henüz koltuk bilgisi yok.</p>
   {% endif %}

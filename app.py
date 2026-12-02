@@ -3,7 +3,7 @@
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, abort, render_template
+from flask import Flask, abort, render_template, request
 
 from db import (
     close_db, get_movie, get_screening, init_db_command, list_movies,
@@ -63,6 +63,41 @@ def create_app(config=None):
             app.logger.exception("Koltuk durumu okunamadı.")
             return render_template("cinema_error.html", unavailable=True), 503
         return render_template("seats.html", screening=screening, seats=rows)
+
+    @app.route(
+        "/seanslar/<int(max=9223372036854775807):screening_id>/rezervasyon",
+        methods=["GET", "POST"],
+    )
+    def reservation_form(screening_id):
+        """Koltuk seçimini sunucuda doğrula ve form sonucunu göster."""
+        selection = request.form if request.method == "POST" else request.args
+        seat_id = selection.get("seat_id", type=int)
+        try:
+            screening = get_screening(screening_id)
+            if screening is None:
+                abort(404)
+            seat = next(
+                (row for row in list_seats(screening) if row["id"] == seat_id),
+                None,
+            )
+        except sqlite3.Error:
+            app.logger.exception("Rezervasyon formu okunamadı.")
+            return render_template("cinema_error.html", unavailable=True), 503
+
+        if seat is None:
+            return render_template(
+                "reservation_form.html", screening=screening,
+                error="Bu seans için geçerli bir koltuk seçin.",
+            ), 400
+        if seat["occupied"]:
+            return render_template(
+                "reservation_form.html", screening=screening,
+                error="Bu koltuk dolu. Lütfen başka bir koltuk seçin.",
+            ), 409
+        return render_template(
+            "reservation_form.html", screening=screening, seat=seat,
+            confirmed=request.method == "POST",
+        )
 
     @app.errorhandler(404)
     def not_found(_error):

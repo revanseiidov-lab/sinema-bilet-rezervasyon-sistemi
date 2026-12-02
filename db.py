@@ -111,7 +111,7 @@ def list_seats(screening):
     """Seansın salonundaki koltukları aktif rezervasyona göre işaretle."""
     return get_db().execute(
         """
-        SELECT row_label, seat_number,
+        SELECT seats.id, row_label, seat_number,
                EXISTS (
                    SELECT 1 FROM bookings
                    WHERE screening_id = ? AND seat_id = seats.id AND status = 'active'

@@ -66,3 +66,7 @@ p { color: #c4cbd8; line-height: 1.6; }
 .seat span { font-size: .8rem; }
 .available { background: #153c34; color: #c1f4df; }
 .occupied { background: #4b2532; color: #ffdce5; }
+
+.seat:has(.seat-link) { padding: 0; }
+.seat-link { display: grid; padding: 8px 10px; color: inherit; border-radius: 7px; }
+.seat-link:hover, .seat-link:focus-visible { background: #225447; }
