@@ -1,0 +1,34 @@
+{% extends "film_shell.html" %}
+{% block title %}Rezervasyonlarım · Perde{% endblock %}
+{% block content %}
+  <section class="cinema-wrap account-page">
+    <div class="account-panel">
+      <a href="{{ url_for('auth.account') }}">Hesabıma Dön</a>
+      <h1>Rezervasyonlarım</h1>
+      {% for message in get_flashed_messages() %}
+        <p class="account-message" role="status">{{ message }}</p>
+      {% endfor %}
+      {% for booking in bookings %}
+        <article class="my-booking">
+          <h2>{{ booking.title }}</h2>
+          <p>{{ booking.start_label }} · {{ booking.hall_name }} · Koltuk {{ booking.row_label }}{{ booking.seat_number }}</p>
+          <p>Durum <strong>{{ 'İptal edildi' if booking.status == 'cancelled' else 'Aktif' }}</strong></p>
+          <p>Onay kodu <a class="booking-code" href="{{ url_for('booking_confirmation', code=booking.confirmation_code) }}">{{ booking.confirmation_code }}</a></p>
+          {% if booking.can_cancel %}
+            <details>
+              <summary>Rezervasyonu İptal Et</summary>
+              <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ token }}">
+                <p>İptal edildiğinde koltuk yeniden satışa açılır.</p>
+                <button class="cinema-button cinema-button-outline" type="submit">İptali Onayla</button>
+              </form>
+            </details>
+          {% endif %}
+        </article>
+      {% else %}
+        <p>Henüz bir rezervasyonunuz yok.</p>
+        <a class="cinema-button" href="{{ url_for('movies') }}">Filmleri Gör</a>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

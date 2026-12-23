@@ -24,3 +24,7 @@
 - **Düzeltme:** Werkzeug ile açıkça tuzlu PBKDF2-HMAC-SHA256 ve 600.000 yineleme kullanıldı.
 - **Tekrar test:** 65 PASS. Kayıt, parola özeti ve giriş yerel ortamda doğrulandı. [Kanıt](../evidence/product-improvements/accounts/)
 - **Durum:** Düzeltildi ve doğrulandı.
+
+## DEF-FINAL-01 · Sabit örnek tarihlerin geçmişte kalması
+
+Önceki örnek seanslar 4–9 Aralık 2026 tarihlerine sabitlenmişti. Bu durum güncel tarihte rezervasyon ve iptal gösterimini engelliyordu. Demo komutu varsayılan olarak İstanbul saatine göre yarından başlatıldı. İsteğe bağlı başlangıç tarihi eklendi. Önceki seanslar ve rezervasyonlar korundu. Açılış, rezervasyon ve mobil iptal yeniden doğrulandı. **Durum düzeltildi.** [Final kanıtları](../evidence/final/)

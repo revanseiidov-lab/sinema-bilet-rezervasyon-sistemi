@@ -1,0 +1,31 @@
+1	Done	[DEV] W1 — Proje iskeleti ve Flask başlangıcı	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/1
+2	Done	[DOC] W1–2 — Coding Standards ve SRS	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/2
+3	Done	[DEV] W2–3 — SQLite veri modeli ve film listesi	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/3
+4	Done	[DEV] W4 — Seans ve koltuk seçimi	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/4
+5	Done	[DEV] W5 — Rezervasyon oluşturma	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/5
+6	In Progress	[SQA] W1–8 — Kanban ve haftalık kanıtlar	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/6
+7	In Progress	[SQA] W3–7 — Testler, hata kaydı ve kalite metrikleri	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/7
+8	In Progress	[DOC] W4–8 — Tasarım, SQAP, STR ve sunum	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/8
+9	In Progress	[DEV/SQA] W6–8 — Entegrasyon ve son doğrulama	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/9
+10	Done	[DEV] W2 — SQLite film kataloğunu göster	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/10
+11	Done	[DEV] W3 — Beş tabloluk SQLite şemasını ve ilişkileri kur	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/11
+12	Done	[DEV] W4 — Seansa göre boş ve dolu koltukları göster	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/12
+13	Done	[DEV] W5 — Koltuk seçimi ve rezervasyon formunu oluştur	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/13
+18	Done	[DEV] W5 — Rezervasyonu kaydet ve onay kodunu göster	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/18
+19	Done	[DEV] W5 — Rezervasyon çakışmasını HTTP akışında yönet	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/19
+20	Done	[SQA] W6 — Uçtan uca regresyon ve olumsuz senaryoları çalıştır	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/20
+21	Done	[SQA] W6 — Hata kayıtlarını düzeltme ve tekrar testle eşleştir	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/21
+22	Done	[SQA] W7 — Kalite metriklerini gerçek test verisinden hesapla	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/22
+23	Done	[SQA] W7 — Kod ve belge incelemesi ile kalite denetimi yap	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/23
+24	Todo	[DOC] W8 — Son belgeleri ve sürüm notlarını hazırla	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/24
+25	Todo	[DOC] W8 — Final sunumunu ve teslim paketini doğrula	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/25
+26	Done	[ANA SAYFA] Sinema ana sayfasını yeniden tasarla	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/26
+27	Done	[KATALOG] Film kartlarına özgün afişler ekle	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/27
+28	Done	[KATALOG] Film araması ve tür filtresi ekle	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/28
+29	Done	[KATALOG] Film ayrıntısı ve seansa geçiş sayfası oluştur	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/29
+30	Done	[HESAP] Kullanıcı kaydı ve parola saklamayı ekle	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/30
+31	Done	[HESAP] Giriş, çıkış ve oturum koruması ekle	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/31
+32	Todo	[REZERVASYON] Yeni rezervasyonları kullanıcı hesabına bağla	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/32
+33	Todo	[REZERVASYON] Rezervasyonlarım ekranını oluştur	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/33
+34	Todo	[REZERVASYON] Rezervasyon iptali ve koltuğun yeniden açılmasını ekle	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/34
+35	Todo	[SQA] Yeni kullanıcı akışlarını mobilde ve uçtan uca doğrula	https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi/issues/35

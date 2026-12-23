@@ -278,3 +278,16 @@ p { color: #c4cbd8; line-height: 1.6; }
 }
 .admin-summary dt { color: var(--muted); }
 .admin-summary dd { margin: 6px 0 0; color: #ffb7a2; font-size: 2rem; font-weight: 800; }
+
+.my-booking {
+  border-top: 1px solid currentColor;
+  padding-block: 1rem;
+}
+
+.my-booking .booking-code {
+  overflow-wrap: anywhere;
+}
+
+.my-booking summary {
+  cursor: pointer;
+}

@@ -1,47 +1,19 @@
-PROJE TANIMI / PROJECT DEFINITION
-================================
-Ders: YZM6301 - Yazılım Kalitesi
-Proje Adı: Sinema Bilet Rezervasyon Sistemi
-Belge Sürümü: 0.5 (Hafta 05)
-Durum: Film, seans, koltuk ve SQLite rezervasyon akışı doğrulandı.
+BEYKOZ ÜNİVERSİTESİ · YZM6301 YAZILIM KALİTESİ
+Proje adı: Perde — Sinema Bilet Rezervasyon Sistemi
+Geliştirme ve kalite çalışmaları: Revan Seiidov
+Ders proje kaydındaki isimler: Revan Seiidov, Fadıl Sebbağ
 
-BELGEDE YER ALAN İSİMLER
-Revan Seiidov
-Fadıl Sebbağ
-Not: Projenin geliştirme çalışmaları Revan Seiidov tarafından yürütülecektir. İsimlerin listelenmesi, diğer kişinin geliştirme veya SQA faaliyetlerine katıldığı anlamına gelmez.
+Konu ve amaç
+Türkçe bir web prototipinde film arama, seans seçme ve koltuk ayırma sürecini göstermek. Çift rezervasyonu veritabanı düzeyinde önlemek ve izleyicinin kendi rezervasyonlarını yönetmesini sağlamak.
 
-KONU (SUBJECT)
-Python, Flask ve SQLite kullanılarak geliştirilecek küçük ölçekli, web tabanlı sinema bilet rezervasyon prototipi.
+Kapsam
+Film afişleri ve arama, seans ve koltuk planı, kayıt, giriş ve çıkış, rezervasyon kodu, kişisel rezervasyon listesi, iptal ve salt okunur yönetici özeti. Gerçek ödeme ve dış hizmet entegrasyonu kapsam dışıdır.
 
-PROJENİN AMACI (PROJECT AIM)
-Kullanıcıların filmleri ve seansları görüntülemesini, müsait koltukları seçmesini ve rezervasyon oluşturmasını sağlayan bir prototip geliştirmek. Yazılım geliştirme sürecinde gereksinim analizi, tasarım, test, hata takibi ve kalite güvence faaliyetlerini belgelemek.
+Araçlar
+Python 3.9.6, Flask, SQLite, HTML/CSS, pytest, Git ve GitHub Projects.
 
-TEMEL İŞLEVLER
-FR-01: Film listesini görüntüleme (doğrulandı).
-FR-02: Seansları görüntüleme (doğrulandı).
-FR-03: Seansa ait müsait/dolu koltukları görüntüleme (doğrulandı).
-FR-04: Müsait koltuk için rezervasyon oluşturma ve onay kodu üretme (doğrulandı).
-Opsiyonel: Rezervasyon iptali.
+Proje simgesi
+Perde sözcük markasının yanındaki üç eğik çizgi film şeridini temsil eder. Uygulamadaki simge templates/film_shell.html ve static/style.css içinde yer alır.
 
-ARAÇLAR (TOOLS)
-Python, Flask, SQLite, SQL, HTML, CSS, Git, GitHub, GitHub Issues/Projects, pytest.
-
-PROJE İKONU (PROJECT ICON)
-Sinema bileti ve koltuk simgelerini birleştiren özgün ikon tasarımı planlanmaktadır. Nihai ikon henüz hazırlanmamıştır.
-
-VERİ MODELİ
-movies, halls, seats, screenings, bookings tabloları kurulmaktadır. SQLite aynı seans ve koltuk için ikinci aktif kaydı engeller. Kullanıcı akışından oluşturulan aktif rezervasyon SQLite'ta saklanır.
-
-KAPSAM DIŞI (OUT OF SCOPE)
-Gerçek ödeme altyapısı, gerçek sinema servisleriyle entegrasyon, üretim ortamında kullanıma hazır ticari sistem.
-
-KALİTE VE DOĞRULAMA
-Gereksinim incelemesi, kod incelemesi, otomatik testler, hata kayıtları, test raporları ve kalite metrikleri proje süresince hazırlanacaktır. Hafta 01–05 sonuçları ilgili test raporlarında kayıtlıdır.
-
-PROJE TAKİBİ
-8 haftalık DEV / DOC / SQA görevleri Kanban üzerinde takip edilecek; haftalık ekran görüntüleri ve ilerleme kanıtları saklanacaktır.
-
-SON ÇIKTILAR (PLANLANAN)
-Çalışan prototip, kaynak kod, test betikleri, Coding Standards, SRS, Design Document, Test Results, SQAP, STR, sürüm notları, hata kayıtları, kalite metrikleri ve sunum.
-
-Bu belge proje başlangıç tanımıdır; gereksinimler ve tasarım geliştirme sırasında sürüm kontrollü güncellenecektir.
+Kaynak: https://github.com/revanseiidov-lab/sinema-bilet-rezervasyon-sistemi
+Kanban: https://github.com/users/revanseiidov-lab/projects/1/views/1

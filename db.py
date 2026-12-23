@@ -2,7 +2,9 @@
 
 import secrets
 import sqlite3
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import click
 from flask import current_app, g
@@ -49,6 +51,16 @@ def init_db():
                 ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'viewer'
                 CHECK (role IN ('viewer', 'admin'))
             """)
+        booking_columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(bookings)")
+        }
+        if "user_id" not in booking_columns:
+            connection.execute(
+                "ALTER TABLE bookings ADD COLUMN user_id INTEGER REFERENCES users(id)"
+            )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS bookings_by_user ON bookings (user_id)"
+        )
         connection.executemany(
             """
             INSERT INTO movies (title, genre, duration_minutes, description, release_year)
@@ -107,14 +119,16 @@ def get_screening(screening_id):
     """Koltuk ekranı için film, salon ve seans bilgilerini getir."""
     return get_db().execute(
         """
-        SELECT screenings.id, movie_id, movies.title, hall_id, halls.name AS hall_name,
+        SELECT screenings.id, movie_id, movies.title, hall_id,
+               julianday(starts_at) > julianday(?) AS bookable,
+               halls.name AS hall_name,
                COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
         FROM screenings
         JOIN movies ON movies.id = screenings.movie_id
         JOIN halls ON halls.id = screenings.hall_id
         WHERE screenings.id = ?
         """,
-        (screening_id,),
+        (cinema_now().isoformat(), screening_id),
     ).fetchone()
 
 
@@ -135,7 +149,7 @@ def list_seats(screening):
     ).fetchall()
 
 
-def create_booking(screening, seat_id):
+def create_booking(screening, seat_id, user_id):
     """Aktif rezervasyon kaydet; koltuk doluysa None döndür."""
     db = get_db()
     with db:
@@ -143,11 +157,11 @@ def create_booking(screening, seat_id):
             code = secrets.token_hex(16).upper()
             inserted = db.execute(
                 """
-                INSERT INTO bookings (screening_id, seat_id, hall_id, confirmation_code)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO bookings (screening_id, seat_id, hall_id, confirmation_code, user_id)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT DO NOTHING
                 """,
-                (screening["id"], seat_id, screening["hall_id"], code),
+                (screening["id"], seat_id, screening["hall_id"], code, user_id),
             )
             if inserted.rowcount == 1:
                 return code
@@ -164,19 +178,63 @@ def create_booking(screening, seat_id):
     raise sqlite3.OperationalError("Benzersiz rezervasyon kodu oluşturulamadı.")
 
 
-def get_booking(code):
-    """Onay koduna ait kaydı ve gösterim bilgilerini getir."""
+BOOKING_FIELDS = """
+    bookings.id, confirmation_code, screenings.id AS screening_id, movies.title,
+    halls.name AS hall_name, seats.row_label, seats.seat_number, bookings.status,
+    COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
+"""
+BOOKING_JOINS = """
+    FROM bookings
+    JOIN screenings ON screenings.id = bookings.screening_id
+    JOIN movies ON movies.id = screenings.movie_id
+    JOIN halls ON halls.id = bookings.hall_id
+    JOIN seats ON seats.id = bookings.seat_id
+"""
+
+
+def cinema_now():
+    """Seans tarihleri İstanbul yerel saatiyle saklanır."""
+    return datetime.now(ZoneInfo("Europe/Istanbul")).replace(tzinfo=None)
+
+
+def get_booking(code, user_id):
+    """Hesaba ait onayı veya kodla erişilen eski misafir onayını getir."""
     return get_db().execute(
-        """
-        SELECT confirmation_code, screenings.id AS screening_id, movies.title,
-               halls.name AS hall_name, seats.row_label, seats.seat_number,
-               COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
-        FROM bookings
-        JOIN screenings ON screenings.id = bookings.screening_id
-        JOIN movies ON movies.id = screenings.movie_id
-        JOIN halls ON halls.id = bookings.hall_id
-        JOIN seats ON seats.id = bookings.seat_id
-        WHERE confirmation_code = ? AND status = 'active'
+        f"""
+        SELECT {BOOKING_FIELDS} {BOOKING_JOINS}
+        WHERE confirmation_code = ? AND (
+            user_id = ? OR (user_id IS NULL AND status = 'active')
+        )
         """,
-        (code,),
+        (code, user_id),
     ).fetchone()
+
+
+def list_user_bookings(user_id):
+    """Hesabın aktif ve iptal edilmiş rezervasyonlarını getir."""
+    return get_db().execute(
+        f"""
+        SELECT {BOOKING_FIELDS},
+               (julianday(starts_at) > julianday(?) AND bookings.status = 'active') AS can_cancel
+        {BOOKING_JOINS}
+        WHERE user_id = ? ORDER BY starts_at DESC, bookings.id DESC
+        """,
+        (cinema_now().isoformat(), user_id),
+    ).fetchall()
+
+
+def cancel_user_booking(booking_id, user_id):
+    """Sadece sahibinin başlamamış aktif rezervasyonunu atomik olarak iptal et."""
+    db = get_db()
+    with db:
+        updated = db.execute(
+            """
+            UPDATE bookings SET status = 'cancelled'
+            WHERE id = ? AND user_id = ? AND status = 'active'
+              AND screening_id IN (
+                  SELECT id FROM screenings WHERE julianday(starts_at) > julianday(?)
+              )
+            """,
+            (booking_id, user_id, cinema_now().isoformat()),
+        )
+        return updated.rowcount == 1

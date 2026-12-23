@@ -14,6 +14,7 @@
           {% else %}
             <a class="cinema-button" href="{{ url_for('movies') }}">Filmleri Gör</a>
           {% endif %}
+          <a class="cinema-button cinema-button-outline" href="{{ url_for('my_bookings') }}">Rezervasyonlarım</a>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ token }}">
             <button class="cinema-button cinema-button-outline" type="submit">Çıkış Yap</button>

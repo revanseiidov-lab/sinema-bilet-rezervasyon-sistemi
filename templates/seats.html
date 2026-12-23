@@ -18,18 +18,25 @@
               {% if seat.occupied %}
                 <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
                 <span>Dolu</span>
-              {% else %}
+              {% elif screening.bookable %}
                 <a class="seat-link" href="{{ url_for('reservation_form', screening_id=screening.id, seat_id=seat.id) }}">
                   <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
                   <span>Müsait</span>
                 </a>
+              {% else %}
+                <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong>
+                <span>Müsait</span>
               {% endif %}
             </li>
           {% endfor %}
         </ul>
       {% endfor %}
     </section>
-    <p>Rezervasyon için müsait bir koltuğa tıklayın.</p>
+    {% if screening.bookable %}
+      <p>Rezervasyon için müsait bir koltuğa tıklayın.</p>
+    {% else %}
+      <p>Bu seans rezervasyona kapalı.</p>
+    {% endif %}
   {% else %}
     <p class="notice">Bu salon için henüz koltuk bilgisi yok.</p>
   {% endif %}

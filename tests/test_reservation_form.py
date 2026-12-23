@@ -17,7 +17,18 @@ def app(tmp_path):
     app = create_app({"TESTING": True, "DATABASE": tmp_path / "reservation.sqlite3"})
     result = app.test_cli_runner().invoke(args=["seed-demo"])
     assert result.exit_code == 0, result.exception
+    with app.app_context():
+        db = get_db()
+        with db:
+            db.execute("INSERT INTO users (username, username_key, password_hash) VALUES ('Test', 'test', 'fixture')")
     return app
+
+
+def signed_in_client(app):
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["user_id"] = 1
+    return client
 
 
 def form_token(client, seat_id=1):
@@ -26,7 +37,7 @@ def form_token(client, seat_id=1):
 
 
 def test_available_seat_form_persists_booking_and_opens_confirmation(app):
-    client = app.test_client()
+    client = signed_in_client(app)
     page = client.get("/seanslar/1/koltuklar").get_data(as_text=True)
     links = re.findall(r'href="(/seanslar/1/rezervasyon\?seat_id=\d+)"', page)
     assert len(links) == 17
@@ -43,7 +54,7 @@ def test_available_seat_form_persists_booking_and_opens_confirmation(app):
     code = confirmation_url.rsplit("/", 1)[-1]
     assert re.fullmatch(r"[0-9A-F]{32}", code)
     restarted_app = create_app({"TESTING": True, "DATABASE": app.config["DATABASE"]})
-    restarted_client = restarted_app.test_client()
+    restarted_client = signed_in_client(restarted_app)
     confirmation = restarted_client.get(confirmation_url)
     assert confirmation.status_code == 200
     assert confirmation.headers["Cache-Control"] == "no-store"
@@ -59,7 +70,7 @@ def test_available_seat_form_persists_booking_and_opens_confirmation(app):
 
 @pytest.mark.parametrize("data", [{}, {"seat_id": "geçersiz"}, {"seat_id": "9999"}])
 def test_form_rejects_missing_invalid_and_unknown_seat(app, data):
-    client = app.test_client()
+    client = signed_in_client(app)
     response = client.post("/seanslar/1/rezervasyon", data={
         **data, "csrf_token": form_token(client),
     })
@@ -68,7 +79,7 @@ def test_form_rejects_missing_invalid_and_unknown_seat(app, data):
 
 
 def test_form_rejects_occupied_seat_on_get_and_post(app):
-    client = app.test_client()
+    client = signed_in_client(app)
     with app.app_context():
         seat_id = get_db().execute("SELECT seat_id FROM bookings").fetchone()[0]
     responses = (
@@ -91,7 +102,7 @@ def test_form_rejects_seat_from_another_hall(app):
                 "INSERT INTO seats (hall_id, row_label, seat_number) VALUES (?, 'A', 1)",
                 (hall.lastrowid,),
             )
-    client = app.test_client()
+    client = signed_in_client(app)
     response = client.post("/seanslar/1/rezervasyon", data={
         "seat_id": seat.lastrowid, "csrf_token": form_token(client),
     })
@@ -106,7 +117,7 @@ def test_form_unknown_screening_returns_turkish_404(app):
 
 
 def test_missing_and_invalid_form_tokens_cannot_create_booking(app):
-    client = app.test_client()
+    client = signed_in_client(app)
     form_token(client)
     for token in ("", "geçersiz"):
         response = client.post("/seanslar/1/rezervasyon", data={
@@ -122,12 +133,12 @@ def test_parallel_requests_book_only_once(app, monkeypatch):
     barrier = Barrier(2)
     create_booking = cinema_app.create_booking
 
-    def book_together(screening, seat_id):
+    def book_together(screening, seat_id, user_id):
         barrier.wait(timeout=5)
-        return create_booking(screening, seat_id)
+        return create_booking(screening, seat_id, user_id)
 
     def submit():
-        client = app.test_client()
+        client = signed_in_client(app)
         return client.post("/seanslar/1/rezervasyon", data={
             "seat_id": "1", "csrf_token": form_token(client),
         })
@@ -149,7 +160,7 @@ def test_parallel_requests_book_only_once(app, monkeypatch):
 def test_code_collision_retries_for_another_seat(app, monkeypatch):
     codes = iter(["a" * 32, "a" * 32, "b" * 32])
     monkeypatch.setattr(database.secrets, "token_hex", lambda _: next(codes))
-    client = app.test_client()
+    client = signed_in_client(app)
     confirmations = []
     for seat_id in (1, 2):
         response = client.post("/seanslar/1/rezervasyon", data={

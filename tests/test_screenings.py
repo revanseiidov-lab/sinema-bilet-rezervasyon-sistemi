@@ -6,7 +6,7 @@ import pytest
 
 from app import create_app
 from db import get_db
-from demo import FIRST_START
+FIRST_START = "2099-12-04T19:00:00"
 
 
 @pytest.fixture
@@ -16,7 +16,7 @@ def app(tmp_path):
 
 @pytest.fixture
 def demo_app(app):
-    result = app.test_cli_runner().invoke(args=["seed-demo"])
+    result = app.test_cli_runner().invoke(args=["seed-demo", "--start-date", "2099-12-04"])
     assert result.exit_code == 0, result.exception
     return app
 
@@ -26,7 +26,7 @@ def test_demo_command_is_repeatable(demo_app):
         db = get_db()
         with db:
             db.execute("UPDATE bookings SET status = 'cancelled'")
-    result = demo_app.test_cli_runner().invoke(args=["seed-demo"])
+    result = demo_app.test_cli_runner().invoke(args=["seed-demo", "--start-date", "2099-12-04"])
     assert result.exit_code == 0, result.exception
     with demo_app.app_context():
         db = get_db()
@@ -52,8 +52,8 @@ def test_catalog_links_to_its_ordered_screenings(demo_app):
     assert "Kıyıdaki Fener" in page
     assert "Örnek Salon · 150,00 TL" in page
     assert "175,50 TL" in page
-    assert page.index("04.12.2026 19:00") < page.index("04.12.2026 21:00")
-    assert "05.12.2026" not in page
+    assert page.index("04.12.2099 19:00") < page.index("04.12.2099 21:00")
+    assert "05.12.2099" not in page
     seat_links = re.findall(r'href="(/seanslar/\d+/koltuklar)"', page)
     assert len(seat_links) == 2
     assert client.get(seat_links[0]).status_code == 200

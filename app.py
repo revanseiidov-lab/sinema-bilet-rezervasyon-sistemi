@@ -7,13 +7,13 @@ import unicodedata
 from pathlib import Path
 
 from flask import (
-    Flask, abort, make_response, redirect, render_template, request, url_for,
+    Flask, abort, flash, g, make_response, redirect, render_template, request, session, url_for,
 )
 
 from auth import auth, create_admin_command, csrf_token, valid_csrf
 from db import (
-    close_db, create_booking, get_booking, get_movie, get_screening, init_db_command,
-    list_movies, list_screenings, list_seats,
+    cancel_user_booking, close_db, create_booking, get_booking, get_movie, get_screening,
+    init_db_command, list_movies, list_screenings, list_seats, list_user_bookings,
 )
 from demo import seed_demo_command
 from film_art import FEATURED_FILM, poster_for
@@ -124,6 +124,8 @@ def create_app(config=None):
     def reservation_form(screening_id):
         """Seçilen müsait koltuğu doğrula ve rezervasyonu oluştur."""
         submitting = request.method == "POST"
+        if submitting and g.user is None:
+            return redirect(url_for("auth.login"), code=303)
         if submitting and not valid_csrf():
             return render_template(
                 "reservation_form.html", screening_id=screening_id,
@@ -145,8 +147,13 @@ def create_app(config=None):
                     "reservation_form.html", screening=screening,
                     error="Bu seans için geçerli bir koltuk seçin.",
                 ), 400
+            if not screening["bookable"]:
+                return render_template(
+                    "reservation_form.html", screening=screening,
+                    error="Başlamış veya geçersiz tarihli seans için rezervasyon yapılamaz.",
+                ), 409
             if not seat["occupied"] and submitting:
-                code = create_booking(screening, seat["id"])
+                code = create_booking(screening, seat["id"], g.user["id"])
                 if code is not None:
                     return redirect(url_for("booking_confirmation", code=code), code=303)
             if seat["occupied"] or submitting:
@@ -158,6 +165,11 @@ def create_app(config=None):
             app.logger.exception("Rezervasyon işlemi tamamlanamadı.")
             return render_template("cinema_error.html", unavailable=True), 503
 
+        if g.user is None:
+            session["pending_booking"] = [screening_id, seat["id"]]
+            flash("Rezervasyona devam etmek için giriş yapın veya hesap oluşturun.")
+            return redirect(url_for("auth.login"))
+
         return render_template(
             "reservation_form.html", screening=screening, seat=seat,
             csrf_token=csrf_token(),
@@ -167,7 +179,7 @@ def create_app(config=None):
     def booking_confirmation(code):
         """Kayıtlı rezervasyonun onay bilgilerini göster."""
         try:
-            booking = get_booking(code)
+            booking = get_booking(code, g.user["id"] if g.user else None)
         except sqlite3.Error:
             app.logger.exception("Rezervasyon onayı okunamadı.")
             return render_template("cinema_error.html", unavailable=True), 503
@@ -179,6 +191,41 @@ def create_app(config=None):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
+
+    @app.get("/rezervasyonlarim")
+    def my_bookings():
+        """Giriş yapan kullanıcıya kendi rezervasyonlarını göster."""
+        if g.user is None:
+            return redirect(url_for("auth.login"))
+        try:
+            bookings = list_user_bookings(g.user["id"])
+        except sqlite3.Error:
+            app.logger.exception("Rezervasyon listesi okunamadı.")
+            return render_template("cinema_error.html", unavailable=True), 503
+        return render_template(
+            "my_bookings.html", bookings=bookings, token=csrf_token(),
+        ), {"Cache-Control": "no-store"}
+
+    @app.post("/rezervasyonlar/<int(max=9223372036854775807):booking_id>/iptal")
+    def cancel_booking(booking_id):
+        """Formu doğrula ve kullanıcının kendi rezervasyonunu iptal et."""
+        if g.user is None:
+            return redirect(url_for("auth.login"), code=303)
+        if not valid_csrf():
+            return render_template(
+                "cinema_error.html", error_title="Geçersiz İstek",
+                not_found_message="Form doğrulanamadı.",
+            ), 400
+        try:
+            cancelled = cancel_user_booking(booking_id, g.user["id"])
+        except sqlite3.Error:
+            app.logger.exception("Rezervasyon iptal edilemedi.")
+            return render_template("cinema_error.html", unavailable=True), 503
+        flash(
+            "Rezervasyon iptal edildi. Koltuk yeniden müsait."
+            if cancelled else "Bu rezervasyon iptal edilemiyor."
+        )
+        return redirect(url_for("my_bookings"), code=303)
 
     @app.errorhandler(404)
     def not_found(_error):

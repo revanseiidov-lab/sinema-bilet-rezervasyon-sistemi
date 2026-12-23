@@ -146,8 +146,14 @@ def login():
             username=username, error="Kullanıcı adı veya parola hatalı.",
         ), 401
 
+    pending_booking = session.get("pending_booking")
     session.clear()
     session["user_id"] = user["id"]
+    if pending_booking:
+        screening_id, seat_id = pending_booking
+        return redirect(url_for(
+            "reservation_form", screening_id=screening_id, seat_id=seat_id,
+        ), code=303)
     destination = "auth.admin_dashboard" if user["role"] == "admin" else "auth.account"
     return redirect(url_for(destination), code=303)
 

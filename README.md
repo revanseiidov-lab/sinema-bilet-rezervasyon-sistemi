@@ -4,7 +4,7 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Hafta 07: Rezervasyon akışı temiz kaynak kopyasından doğrulandı. Kalite metrikleri ve iç denetim tamamlandı.
+**Durum:** Final sürümü: Kullanıcı hesapları, kişisel rezervasyon listesi ve iptal akışı.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
@@ -24,7 +24,7 @@ Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygu
 4. Rezervasyon oluşturma ve onay kodu üretme
 5. Aynı seans ve koltuk için birden fazla aktif rezervasyonu engelleme
 
-Bu işlevlerin doğrulama kanıtları [gereksinim-test eşlemesinde](docs/Quality_Metrics_Week_07.md) yer alır.
+Bu işlevlerin doğrulama kanıtları [final test raporunda](docs/Test_Results_Doc.pdf) yer alır.
 
 ## Kurulum ve Çalıştırma (macOS / Linux)
 
@@ -36,7 +36,7 @@ cd sinema-bilet-rezervasyon-sistemi
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 -m flask --app app init-db
+python3 -m flask --app app seed-demo
 python3 -m flask --app app run
 ```
 
@@ -57,13 +57,13 @@ Mevcut Hafta 02 veritabanını silmeden güncellemek için `python3 -m flask --a
 
 ## Seans ve Koltuk Gösterimi
 
-Geliştirme ortamında kurgusal seansları ve koltukları yüklemek için `python3 -m flask --app app seed-demo` çalıştırın. Bu komut şemayı da hazırlar. Altı film, yedi seans, bir örnek salon, 18 koltuk ve Kıyıdaki Fener filminin 19.00 seansında örnek bir dolu koltuk (B3) sağlar. Komut tekrar çalıştırılabilir; mevcut kayıtlar güncellenmez. Örnek seanslar 4–9 Aralık 2026 tarihlidir.
+Geliştirme ortamında kurgusal seansları ve koltukları yüklemek için `python3 -m flask --app app seed-demo` çalıştırın. Bu komut şemayı da hazırlar. Altı film, yedi seans, bir örnek salon, 18 koltuk ve Kıyıdaki Fener filminin 19.00 seansında örnek bir dolu koltuk (B3) sağlar. Komut tekrar çalıştırılabilir; mevcut kayıtlar güncellenmez. Örnek seanslar İstanbul saatine göre yarından başlar. Tarih seçmek için `seed-demo --start-date YYYY-AA-GG` kullanın. Farklı bir başlangıçta yeni örnek seanslar eklenir, önceki seanslar korunur.
 
 Ana sayfada **Filmleri Gör**, film kartında **Seansları Gör**, seans kartında **Koltukları Gör** bağlantısını kullanın. Koltuk durumu seçilen seansın aktif rezervasyonlarına göre hesaplanır.
 
 ## Rezervasyon Akışı
 
-Koltuk planında **Müsait** bir yer seçin ve **Rezervasyonu Onayla** düğmesine basın. Onay ekranında rezervasyon kodu, film, seans ve koltuk gösterilir. Yeni rezervasyon SQLite dosyasına kaydedilir. Aynı seans ve koltuk için iki aktif kayıt oluşturulamaz. Uygulama rezervasyonda kişisel bilgi toplamaz.
+Koltuk planında **Müsait** bir yer seçin. Giriş veya kayıt sonrasında seçtiğiniz koltuğa dönersiniz. **Rezervasyonu Onayla** düğmesine basın. Onay ekranında rezervasyon kodu, film, seans ve koltuk gösterilir. Yeni rezervasyon SQLite dosyasına kaydedilir. Aynı seans ve koltuk için iki aktif kayıt oluşturulamaz. Yeni kayıt oturumdaki hesaba bağlanır. **Hesabım → Rezervasyonlarım** sayfasında aktif ve iptal edilmiş kayıtları görebilirsiniz. Başlamamış seanstaki kendi aktif rezervasyonunuzu iptal ettiğinizde koltuk yeniden açılır.
 
 Yerel geliştirmede form doğrulaması için Flask başlatılırken bir oturum anahtarı üretilir. Birden çok süreç kullanılan kurulumda tüm süreçlere aynı gizli `CINEMA_SECRET_KEY` ortam değişkeni verilmelidir.
 
@@ -110,7 +110,7 @@ Katalogda film adı ve tür birlikte filtrelenebilir. Film başlıkları, özet 
 
 **Giriş Yap** bağlantısından giriş ekranı, **Hesap Oluştur** bağlantısından kayıt ekranı açılır. Hesap için kullanıcı adı ve parola yeterlidir. Kayıt sonrası giriş yapın. **Hesabım** ekranından çıkış yapılır.
 
-Daha önce kurulmuş SQLite dosyasında `python3 -m flask --app app init-db` komutunu yeniden çalıştırın. Bu adım `users` tablosunu ekler ve önceki film ve rezervasyonları korur. Parolalar tuzlu PBKDF2-HMAC-SHA256 özeti olarak saklanır. HTTPS üzerinden çalışan bir kurulumda `CINEMA_SECURE_COOKIE=1` seçeneği oturum çerezini HTTPS ile sınırlar.
+Daha önce kurulmuş SQLite dosyasında `python3 -m flask --app app init-db` komutunu yeniden çalıştırın. Bu adım hesap tablosunu ve rezervasyon sahibi alanını hazırlar. Önceki filmler ve misafir rezervasyonları korunur. Eski misafir kayıtları hesaplara otomatik bağlanmaz. Parolalar tuzlu PBKDF2-HMAC-SHA256 özeti olarak saklanır. HTTPS üzerinden çalışan bir kurulumda `CINEMA_SECURE_COOKIE=1` seçeneği oturum çerezini HTTPS ile sınırlar.
 
 [Hesap ekranları ve test kanıtları](evidence/product-improvements/accounts/)
 
