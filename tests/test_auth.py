@@ -1,12 +1,13 @@
 """Kayıt, parola saklama, oturum ve mevcut SQLite verisi."""
 
 import re
+from pathlib import Path
 
 import pytest
 from werkzeug.security import check_password_hash
 
 from app import create_app
-from db import get_db
+from db import create_booking, get_db, get_screening, list_seats
 
 
 PASSWORD = "DenemeParola-49"
@@ -197,3 +198,113 @@ def test_role_migration_preserves_existing_account_and_defaults_to_viewer(app):
         assert tuple(get_db().execute("SELECT * FROM users").fetchone()) == (*existing, "viewer")
         assert get_db().execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 1
     assert submit_credentials(client, "/giris", "EskiHesap").headers["Location"] == "/hesabim"
+
+
+def test_admin_manages_bookings_without_exposing_controls_to_viewers(app):
+    viewer = app.test_client()
+    admin = app.test_client()
+    anonymous = app.test_client()
+    desk = "/yonetim/rezervasyonlar"
+    assert submit_credentials(viewer, "/kayit", "Seyirci_İpek").status_code == 303
+    assert submit_credentials(viewer, "/giris", "Seyirci_İpek").status_code == 303
+    created = app.test_cli_runner().invoke(
+        args=["create-admin", "Salon_Yonetimi"], input=f"{PASSWORD}\n{PASSWORD}\n",
+    )
+    assert created.exit_code == 0, created.output
+    assert submit_credentials(admin, "/giris", "Salon_Yonetimi").status_code == 303
+
+    with app.app_context():
+        db = get_db()
+        viewer_id = db.execute(
+            "SELECT id FROM users WHERE role = 'viewer'"
+        ).fetchone()[0]
+        screening = get_screening(1)
+        code = create_booking(screening, 1, viewer_id)
+        booking_id = db.execute(
+            "SELECT id FROM bookings WHERE confirmation_code = ?", (code,),
+        ).fetchone()[0]
+        legacy_code = db.execute(
+            "SELECT confirmation_code FROM bookings WHERE user_id IS NULL"
+        ).fetchone()[0]
+
+    action = f"{desk}/{booking_id}/iptal"
+    assert anonymous.get(desk).headers["Location"] == "/giris"
+    assert viewer.get(desk).status_code == 403
+    assert anonymous.post(action).status_code == 303
+    assert viewer.post(action).status_code == 403
+    assert admin.get(action).status_code == 405
+
+    response = admin.get(desk, query_string={"q": "SEYİRCİ_İPEK", "durum": "active"})
+    assert response.headers["Cache-Control"] == "no-store"
+    page = response.get_data(as_text=True)
+    assert "Seyirci_İpek" in page and code in page
+    assert "Kıyıdaki Fener" in page and "A1" in page and "Örnek Salon" in page
+    assert legacy_code not in page
+    assert legacy_code in admin.get(desk, query_string={"q": "misafir"}).get_data(as_text=True)
+    assert admin.post(action, data={"note": "İzleyici talebi"}).status_code == 400
+
+    token = token_for(admin, desk)
+    invalid = admin.post(
+        action, data={"csrf_token": token, "note": " "}, follow_redirects=True,
+    )
+    assert "5–160 karakter" in invalid.get_data(as_text=True)
+    with app.app_context():
+        assert list_seats(get_screening(1))[0]["occupied"] == 1
+
+    cancel = admin.post(
+        action + "?durum=active",
+        data={"csrf_token": token, "note": "İzleyici talebi"},
+    )
+    assert cancel.status_code == 303
+    assert "durum=active" in cancel.headers["Location"]
+    cancelled = admin.get(desk, query_string={"durum": "cancelled"})
+    assert code in cancelled.get_data(as_text=True)
+    assert "Salon_Yonetimi" in cancelled.get_data(as_text=True)
+    assert code not in admin.get(desk, query_string={"durum": "active"}).get_data(as_text=True)
+    assert "İzleyici talebi" in viewer.get("/rezervasyonlarim").get_data(as_text=True)
+
+    repeated = admin.post(
+        action, data={"csrf_token": token, "note": "Farklı gerekçe"}, follow_redirects=True,
+    )
+    assert "iptal edilemiyor" in repeated.get_data(as_text=True)
+    with app.app_context():
+        db = get_db()
+        row = db.execute(
+            "SELECT status, cancelled_by, cancelled_at, cancellation_note FROM bookings WHERE id = ?",
+            (booking_id,),
+        ).fetchone()
+        assert row["status"] == "cancelled"
+        assert row["cancelled_by"] != viewer_id
+        assert row["cancelled_at"] and row["cancellation_note"] == "İzleyici talebi"
+        assert list_seats(get_screening(1))[0]["occupied"] == 0
+        screening = get_screening(1)
+        new_code = create_booking(screening, 1, viewer_id)
+        new_booking_id = db.execute(
+            "SELECT id FROM bookings WHERE confirmation_code = ?", (new_code,),
+        ).fetchone()[0]
+        with db:
+            db.execute("UPDATE screenings SET starts_at = '2000-01-01T19:00:00' WHERE id = 1")
+    expired = admin.post(
+        f"{desk}/{new_booking_id}/iptal",
+        data={"csrf_token": token, "note": "İzleyici talebi"}, follow_redirects=True,
+    )
+    assert "iptal edilemiyor" in expired.get_data(as_text=True)
+
+
+def test_admin_cancellation_migration_preserves_previous_bookings(tmp_path):
+    schema = Path(__file__).resolve().parents[1] / "schema.sql"
+    previous_schema = "\n".join(
+        line for line in schema.read_text(encoding="utf-8").splitlines()
+        if not line.strip().startswith(("cancelled_by ", "cancelled_at ", "cancellation_note "))
+    )
+    app = create_app({"TESTING": True, "DATABASE": tmp_path / "previous.sqlite3"})
+    with app.app_context():
+        get_db().executescript(previous_schema)
+    for args in (["init-db"], ["seed-demo"], ["init-db"]):
+        assert app.test_cli_runner().invoke(args=args).exit_code == 0
+    with app.app_context():
+        db = get_db()
+        assert tuple(db.execute(
+            "SELECT status, cancelled_by, cancelled_at, cancellation_note FROM bookings"
+        ).fetchone()) == ("active", None, None, None)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []

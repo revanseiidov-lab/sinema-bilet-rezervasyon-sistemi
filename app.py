@@ -3,7 +3,6 @@
 import os
 import secrets
 import sqlite3
-import unicodedata
 from pathlib import Path
 
 from flask import (
@@ -12,17 +11,12 @@ from flask import (
 
 from auth import auth, create_admin_command, csrf_token, valid_csrf
 from db import (
-    cancel_user_booking, close_db, create_booking, get_booking, get_movie, get_screening,
-    init_db_command, list_movies, list_screenings, list_seats, list_user_bookings,
+    cancel_booking as cancel_booking_record,
+    close_db, create_booking, get_booking, get_movie, get_screening,
+    init_db_command, list_movies, list_screenings, list_seats, list_user_bookings, search_key,
 )
 from demo import seed_demo_command
 from film_art import FEATURED_FILM, poster_for
-
-
-def search_key(text):
-    """Türkçe başlıkları büyük harf ve aksan farklarından bağımsız karşılaştır."""
-    normalized = unicodedata.normalize("NFKD", text.casefold()).replace("ı", "i")
-    return "".join(char for char in normalized if not unicodedata.combining(char))
 
 
 def create_app(config=None):
@@ -217,7 +211,7 @@ def create_app(config=None):
                 not_found_message="Form doğrulanamadı.",
             ), 400
         try:
-            cancelled = cancel_user_booking(booking_id, g.user["id"])
+            cancelled = cancel_booking_record(booking_id, g.user["id"])
         except sqlite3.Error:
             app.logger.exception("Rezervasyon iptal edilemedi.")
             return render_template("cinema_error.html", unavailable=True), 503

@@ -4,7 +4,7 @@
 **Üniversite:** Beykoz Üniversitesi  
 **İsimler:** Revan Seiidov, Fadıl Sebbağ  
 **Geliştirme sorumlusu:** Revan Seiidov  
-**Durum:** Final sürümü: Kullanıcı hesapları, kişisel rezervasyon listesi ve iptal akışı.
+**Durum:** Final sürümü: Hesaplar, kişisel rezervasyonlar ve yönetici işlemleri.
 
 ## Proje Hakkında
 Bu proje, kullanıcıların filmleri ve seansları görüntüleyebileceği, uygun koltukları seçebileceği ve rezervasyon oluşturabileceği küçük ölçekli bir web uygulaması prototipidir.
@@ -118,6 +118,6 @@ Daha önce kurulmuş SQLite dosyasında `python3 -m flask --app app init-db` kom
 
 Yönetici hesabı yerel terminalden `python3 -m flask --app app create-admin KULLANICI_ADI` komutuyla oluşturulur. Parola gizli olarak iki kez istenir. Komut mevcut bir hesabın üzerine yazmaz. Kayıt ekranı yalnızca izleyici hesabı oluşturur.
 
-Yönetici, girişten sonra yalnızca yöneticilere açık **Yönetim Paneli** ekranında film, salon, seans ve aktif rezervasyon sayılarını görebilir. Panel mevcut sürümde salt okunurdur. Uygulama, var olan SQLite hesabı için `init-db` sırasında varsayılan izleyici rolünü ekler.
+Yönetici girişten sonra **Yönetim → Rezervasyonlar** sekmesini açabilir. Film, kullanıcı adı, salon, koltuk veya onay koduyla arayabilir, aktif ve iptal edilmiş kayıtları filtreleyebilir. Başlamamış bir seans için **Rezervasyonu İptal Et** bölümüne gerekçe yazıp işlemi onaylayabilir. Koltuk yeniden açılır. İptal eden hesap, zaman ve gerekçe kayda eklenir. İptal gerekçesi izleyicinin hesabında görünür. Mevcut veritabanında `init-db` komutunu yeniden çalıştırın. Bu işlem geçmiş kayıtları korur.
 
-[Yönetici erişim testleri](evidence/product-improvements/admin/)
+[Yönetici doğrulaması ve ekran görüntüleri](evidence/admin-release/) · [İç inceleme](docs/Final_Inceleme.md)

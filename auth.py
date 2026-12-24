@@ -3,6 +3,7 @@
 import secrets
 import sqlite3
 import unicodedata
+from functools import wraps
 
 import click
 from flask import (
@@ -12,7 +13,7 @@ from flask import (
 from flask.cli import with_appcontext
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_db, init_db
+from db import cancel_booking, get_db, init_db, list_managed_bookings, search_key
 
 
 auth = Blueprint("auth", __name__)
@@ -214,13 +215,23 @@ def create_admin_command(username, password):
     click.echo(f"Yönetici hesabı oluşturuldu: {username}")
 
 
+def admin_required(view):
+    """Yönetim sayfalarını ve işlemlerini yalnızca yöneticilere aç."""
+    @wraps(view)
+    def protected(*args, **kwargs):
+        if g.user is None:
+            return redirect(url_for("auth.login"), code=303 if request.method == "POST" else 302)
+        if g.user["role"] != "admin":
+            return render_template("admin_dashboard.html", denied=True), 403
+        return view(*args, **kwargs)
+
+    return protected
+
+
 @auth.get("/yonetim")
+@admin_required
 def admin_dashboard():
     """Katalog, seans ve aktif rezervasyon sayılarını yöneticilere göster."""
-    if g.user is None:
-        return redirect(url_for("auth.login"))
-    if g.user["role"] != "admin":
-        return render_template("admin_dashboard.html", denied=True), 403
     try:
         summary = get_db().execute(
             """
@@ -235,3 +246,53 @@ def admin_dashboard():
     return render_template("admin_dashboard.html", summary=summary), {
         "Cache-Control": "no-store",
     }
+
+
+@auth.get("/yonetim/rezervasyonlar")
+@admin_required
+def manage_bookings():
+    """Film, kullanıcı, koltuk veya kod ile rezervasyonları filtrele."""
+    query = request.args.get("q", "").strip()[:100]
+    status = request.args.get("durum", "")
+    if status not in ("active", "cancelled"):
+        status = ""
+    page = max(1, min(request.args.get("sayfa", 1, type=int), 100_000))
+    page_size = 20
+    try:
+        bookings = list_managed_bookings(
+            search_key(query), status, page_size + 1, (page - 1) * page_size,
+        )
+    except sqlite3.Error:
+        return unavailable()
+    return render_template(
+        "admin_bookings.html", bookings=bookings[:page_size], token=csrf_token(),
+        query=query, status=status, page=page, has_next=len(bookings) > page_size,
+    ), {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+
+
+@auth.post("/yonetim/rezervasyonlar/<int(max=9223372036854775807):booking_id>/iptal")
+@admin_required
+def admin_cancel_booking(booking_id):
+    """Yöneticinin gerekçeli iptalini doğrula ve kayıt altına al."""
+    if not valid_csrf():
+        return render_template(
+            "cinema_error.html", error_title="Geçersiz İstek",
+            not_found_message="Form doğrulanamadı.",
+        ), 400
+
+    note = request.form.get("note", "").strip()
+    if not 5 <= len(note) <= 160:
+        flash("İptal gerekçesi 5–160 karakter olmalıdır.", "error")
+    else:
+        try:
+            cancelled = cancel_booking(booking_id, g.user["id"], admin_note=note)
+        except sqlite3.Error:
+            return unavailable()
+        if cancelled:
+            flash("Rezervasyon iptal edildi. Koltuk yeniden müsait.")
+        else:
+            flash("Bu rezervasyon iptal edilemiyor.", "error")
+    return redirect(url_for(
+        "auth.manage_bookings", q=request.args.get("q", "")[:100],
+        durum=request.args.get("durum", ""), sayfa=request.args.get("sayfa", 1, type=int),
+    ), code=303)

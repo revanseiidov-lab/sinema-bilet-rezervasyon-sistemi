@@ -7,6 +7,7 @@
       <p>Bu sayfayı yalnızca yöneticiler açabilir.</p>
       <a class="cinema-button" href="{{ url_for('auth.account') }}">Hesabıma Dön</a>
     {% else %}
+      {% include "admin_nav.html" %}
       <h1>Yönetim Paneli</h1>
       <p>Katalog, seans ve rezervasyon özeti</p>
       <dl class="admin-summary">
@@ -15,7 +16,7 @@
         <div><dt>Seanslar</dt><dd>{{ summary.screenings }}</dd></div>
         <div><dt>Aktif Rezervasyonlar</dt><dd>{{ summary.active_bookings }}</dd></div>
       </dl>
-      <a class="cinema-button cinema-button-outline" href="{{ url_for('auth.account') }}">Hesabım</a>
+      <a class="cinema-button" href="{{ url_for('auth.manage_bookings') }}">Rezervasyonları Yönet <span aria-hidden="true">→</span></a>
     {% endif %}
   </section>
 {% endblock %}

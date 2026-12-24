@@ -1,7 +1,7 @@
 {% extends "cinema_page.html" %}
 {% set heading = 'Hizmet Kullanılamıyor' if unavailable else (error_title | default('Sayfa Bulunamadı')) %}
 {% block title %}{{ heading }}{% endblock %}
-{% block content %}
+{% block booking_content %}
   <a class="back-link" href="{{ url_for('movies') }}">Film Listesine Dön</a>
   {% if unavailable %}
     <h1>Hizmet Kullanılamıyor</h1>

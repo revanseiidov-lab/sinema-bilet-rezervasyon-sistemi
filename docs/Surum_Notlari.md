@@ -3,7 +3,8 @@
 - Film afişleri, başlık ve tür filtresi, film ayrıntısı ve seans listesi.
 - Hesap açma, giriş, çıkış ve kişisel rezervasyon listesi.
 - Oturuma bağlı rezervasyon, onay kodu ve iptal sonrası koltuğun yeniden açılması.
-- Yöneticiye özel, salt okunur film, salon, seans ve rezervasyon özeti.
+- Yönetim alanında kullanıcı, film, seans, salon ve koltuk bilgileriyle arama ve durum filtresi. Yönetici iptal gerekçesi, işlem zamanı ve hesap kaydedilir.
+- Seans, koltuk seçimi, doğrulama ve hesap akışlarında ortak gezinme ve düğme görünümü.
 - Gerçek ödeme, e-posta bildirimi ve yönetim panelinden film düzenleme kapsam dışıdır.
 
 ## Çalıştırma

@@ -3,7 +3,7 @@
 {% block content %}
   <section class="cinema-wrap account-page">
     <div class="account-panel">
-      <a href="{{ url_for('auth.account') }}">Hesabıma Dön</a>
+      <a class="back-link" href="{{ url_for('auth.account') }}">Hesabıma Dön</a>
       <h1>Rezervasyonlarım</h1>
       {% for message in get_flashed_messages() %}
         <p class="account-message" role="status">{{ message }}</p>
@@ -12,15 +12,16 @@
         <article class="my-booking">
           <h2>{{ booking.title }}</h2>
           <p>{{ booking.start_label }} · {{ booking.hall_name }} · Koltuk {{ booking.row_label }}{{ booking.seat_number }}</p>
-          <p>Durum <strong>{{ 'İptal edildi' if booking.status == 'cancelled' else 'Aktif' }}</strong></p>
+          <p><span class="booking-status{% if booking.status == 'cancelled' %} booking-status-cancelled{% elif not booking.can_cancel %} booking-status-past{% endif %}">{{ 'İptal edildi' if booking.status == 'cancelled' else ('Aktif' if booking.can_cancel else 'Seans geçmiş') }}</span></p>
+          {% if booking.cancellation_note %}<p><strong>Yönetim iptal gerekçesi</strong> · {{ booking.cancellation_note }}</p>{% endif %}
           <p>Onay kodu <a class="booking-code" href="{{ url_for('booking_confirmation', code=booking.confirmation_code) }}">{{ booking.confirmation_code }}</a></p>
           {% if booking.can_cancel %}
-            <details>
+            <details class="booking-cancellation">
               <summary>Rezervasyonu İptal Et</summary>
               <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ token }}">
-                <p>İptal edildiğinde koltuk yeniden satışa açılır.</p>
-                <button class="cinema-button cinema-button-outline" type="submit">İptali Onayla</button>
+                <p>İptal edildiğinde koltuk yeniden rezervasyona açılır.</p>
+                <button class="cinema-button cinema-button-danger" type="submit">İptali Onayla</button>
               </form>
             </details>
           {% endif %}

@@ -1,0 +1,78 @@
+{% extends "film_shell.html" %}
+{% block title %}Rezervasyon Yönetimi · Perde{% endblock %}
+{% block content %}
+<section class="cinema-wrap admin-dashboard">
+  {% include "admin_nav.html" %}
+  <header class="catalog-heading">
+    <h1>Rezervasyon Yönetimi</h1>
+    <p>Seans, koltuk ve izleyici bilgilerini inceleyin. Başlamamış seansların aktif rezervasyonlarını iptal edebilirsiniz.</p>
+  </header>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="account-message{% if category == 'error' %} account-error{% endif %}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+  <form class="catalog-filter" method="get" action="{{ url_for('auth.manage_bookings') }}" aria-label="Rezervasyon filtreleri">
+    <div class="catalog-field">
+      <label for="admin-query">Rezervasyon ara</label>
+      <input id="admin-query" name="q" value="{{ query }}" placeholder="Film, kullanıcı, koltuk veya onay kodu" maxlength="100">
+    </div>
+    <div class="catalog-field">
+      <label for="admin-status">Durum</label>
+      <select id="admin-status" name="durum">
+        <option value="">Tümü</option>
+        <option value="active"{% if status == 'active' %} selected{% endif %}>Aktif</option>
+        <option value="cancelled"{% if status == 'cancelled' %} selected{% endif %}>İptal edildi</option>
+      </select>
+    </div>
+    <button class="cinema-button" type="submit">Ara</button>
+    {% if query or status %}<a class="filter-reset" href="{{ url_for('auth.manage_bookings') }}">Temizle</a>{% endif %}
+  </form>
+  <ul class="admin-booking-list">
+    {% for booking in bookings %}
+      <li class="admin-booking">
+        <div class="admin-booking-top">
+          <div>
+            <h2>{{ booking.title }}</h2>
+            <p>{{ booking.start_label }} · {{ booking.hall_name }}</p>
+          </div>
+          <span class="booking-status{% if booking.status == 'cancelled' %} booking-status-cancelled{% elif not booking.can_cancel %} booking-status-past{% endif %}">
+            {{ 'İptal edildi' if booking.status == 'cancelled' else ('Aktif' if booking.can_cancel else 'Seans geçmiş') }}
+          </span>
+        </div>
+        <dl class="booking-info">
+          <div><dt>İzleyici</dt><dd>{{ booking.username or 'Misafir' }}</dd></div>
+          <div><dt>Koltuk</dt><dd>{{ booking.row_label }}{{ booking.seat_number }}</dd></div>
+          <div><dt>Onay kodu</dt><dd><code class="booking-code">{{ booking.confirmation_code }}</code></dd></div>
+        </dl>
+        {% if booking.cancelled_label %}
+          <p class="cancellation-history">İptal · {{ booking.cancelled_label }} · {{ booking.cancelled_by_name or 'Hesap bilgisi yok' }}</p>
+          {% if booking.cancellation_note %}<p class="cancellation-history">{{ booking.cancellation_note }}</p>{% endif %}
+        {% endif %}
+        {% if booking.can_cancel %}
+          <details class="booking-cancellation">
+            <summary>Rezervasyonu İptal Et</summary>
+            <form method="post" action="{{ url_for('auth.admin_cancel_booking', booking_id=booking.id, q=query, durum=status, sayfa=page) }}">
+              <input type="hidden" name="csrf_token" value="{{ token }}">
+              <div class="catalog-field">
+                <label for="reason-{{ booking.id }}">İptal gerekçesi</label>
+                <input id="reason-{{ booking.id }}" name="note" required minlength="5" maxlength="160"
+                       placeholder="Örneğin: İzleyicinin iptal talebi">
+              </div>
+              <p>Gerekçe izleyicinin hesabında görünür. Koltuk yeniden rezervasyona açılır.</p>
+              <button class="cinema-button cinema-button-danger" type="submit">İptali Onayla</button>
+            </form>
+          </details>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="notice">Aramaya uygun rezervasyon bulunamadı.</li>
+    {% endfor %}
+  </ul>
+  {% if page > 1 or has_next %}
+    <nav class="admin-pagination" aria-label="Rezervasyon sayfaları">
+      {% if page > 1 %}<a class="cinema-button cinema-button-outline" href="{{ url_for('auth.manage_bookings', q=query, durum=status, sayfa=page - 1) }}">Önceki</a>{% endif %}
+      <span>Sayfa {{ page }}</span>
+      {% if has_next %}<a class="cinema-button cinema-button-outline" href="{{ url_for('auth.manage_bookings', q=query, durum=status, sayfa=page + 1) }}">Sonraki</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

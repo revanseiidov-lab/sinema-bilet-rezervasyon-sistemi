@@ -2,6 +2,7 @@
 
 import secrets
 import sqlite3
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -21,12 +22,19 @@ DEMO_MOVIES = (
 )
 
 
+def search_key(text):
+    """Türkçe aramalarda büyük harf ve aksan farklarını kaldır."""
+    normalized = unicodedata.normalize("NFKD", text.casefold()).replace("ı", "i")
+    return "".join(char for char in normalized if not unicodedata.combining(char))
+
+
 def get_db():
     """İstek veya komut boyunca tek bir bağlantı kullan."""
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
         g.db.execute("PRAGMA foreign_keys = ON")
         g.db.row_factory = sqlite3.Row
+        g.db.create_function("search_key", 1, search_key)
     return g.db
 
 
@@ -54,10 +62,14 @@ def init_db():
         booking_columns = {
             row["name"] for row in connection.execute("PRAGMA table_info(bookings)")
         }
-        if "user_id" not in booking_columns:
-            connection.execute(
-                "ALTER TABLE bookings ADD COLUMN user_id INTEGER REFERENCES users(id)"
-            )
+        for name, declaration in (
+            ("user_id", "INTEGER REFERENCES users(id)"),
+            ("cancelled_by", "INTEGER REFERENCES users(id)"),
+            ("cancelled_at", "TEXT"),
+            ("cancellation_note", "TEXT"),
+        ):
+            if name not in booking_columns:
+                connection.execute(f"ALTER TABLE bookings ADD COLUMN {name} {declaration}")
         connection.execute(
             "CREATE INDEX IF NOT EXISTS bookings_by_user ON bookings (user_id)"
         )
@@ -106,12 +118,13 @@ def list_screenings(movie_id):
     return get_db().execute(
         """
         SELECT screenings.id, halls.name AS hall_name, price_kurus,
+               julianday(starts_at) > julianday(?) AS bookable,
                COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
         FROM screenings JOIN halls ON halls.id = screenings.hall_id
         WHERE movie_id = ?
-        ORDER BY starts_at, screenings.id
+        ORDER BY bookable DESC, starts_at, screenings.id
         """,
-        (movie_id,),
+        (cinema_now().isoformat(), movie_id),
     ).fetchall()
 
 
@@ -119,7 +132,7 @@ def get_screening(screening_id):
     """Koltuk ekranı için film, salon ve seans bilgilerini getir."""
     return get_db().execute(
         """
-        SELECT screenings.id, movie_id, movies.title, hall_id,
+        SELECT screenings.id, movie_id, movies.title, movies.release_year, hall_id, price_kurus,
                julianday(starts_at) > julianday(?) AS bookable,
                halls.name AS hall_name,
                COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
@@ -181,8 +194,11 @@ def create_booking(screening, seat_id, user_id):
 BOOKING_FIELDS = """
     bookings.id, confirmation_code, screenings.id AS screening_id, movies.title,
     halls.name AS hall_name, seats.row_label, seats.seat_number, bookings.status,
-    COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label
+    COALESCE(strftime('%d.%m.%Y %H:%M', starts_at), starts_at) AS start_label,
+    cancellation_note,
+    strftime('%d.%m.%Y %H:%M', cancelled_at) AS cancelled_label
 """
+CAN_CANCEL = "julianday(starts_at) > julianday(?) AND bookings.status = 'active'"
 BOOKING_JOINS = """
     FROM bookings
     JOIN screenings ON screenings.id = bookings.screening_id
@@ -215,7 +231,7 @@ def list_user_bookings(user_id):
     return get_db().execute(
         f"""
         SELECT {BOOKING_FIELDS},
-               (julianday(starts_at) > julianday(?) AND bookings.status = 'active') AS can_cancel
+               ({CAN_CANCEL}) AS can_cancel
         {BOOKING_JOINS}
         WHERE user_id = ? ORDER BY starts_at DESC, bookings.id DESC
         """,
@@ -223,18 +239,49 @@ def list_user_bookings(user_id):
     ).fetchall()
 
 
-def cancel_user_booking(booking_id, user_id):
-    """Sadece sahibinin başlamamış aktif rezervasyonunu atomik olarak iptal et."""
+def list_managed_bookings(query, status, page_size, offset):
+    """Yönetim ekranında eşleşen rezervasyonları ve iptal geçmişini getir."""
+    return get_db().execute(
+        f"""
+        SELECT {BOOKING_FIELDS}, ({CAN_CANCEL}) AS can_cancel,
+               owner.username AS username, actor.username AS cancelled_by_name
+        {BOOKING_JOINS}
+        LEFT JOIN users AS owner ON owner.id = bookings.user_id
+        LEFT JOIN users AS actor ON actor.id = bookings.cancelled_by
+        WHERE (? = '' OR bookings.status = ?)
+          AND (? = '' OR instr(
+              search_key(COALESCE(owner.username, 'Misafir') || ' ' || movies.title ||
+                         ' ' || seats.row_label || seats.seat_number ||
+                         ' ' || confirmation_code || ' ' || halls.name), ?
+          ) > 0)
+        ORDER BY COALESCE(can_cancel, 0) DESC, starts_at DESC, bookings.id DESC
+        LIMIT ? OFFSET ?
+        """,
+        (cinema_now().isoformat(), status, status, query, query, page_size, offset),
+    ).fetchall()
+
+
+def cancel_booking(booking_id, actor_id, *, admin_note=None):
+    """Aktif kaydı iptal et ve aynı işlemde yapan hesabı ve zamanı sakla."""
     db = get_db()
+    now = cinema_now().isoformat()
     with db:
         updated = db.execute(
             """
-            UPDATE bookings SET status = 'cancelled'
-            WHERE id = ? AND user_id = ? AND status = 'active'
+            UPDATE bookings
+            SET status = 'cancelled', cancelled_by = ?, cancelled_at = ?, cancellation_note = ?
+            WHERE id = ? AND status = 'active'
+              AND (
+                  (user_id = ? AND ? IS NULL)
+                  OR (? IS NOT NULL AND EXISTS (
+                      SELECT 1 FROM users WHERE id = ? AND role = 'admin'
+                  ))
+              )
               AND screening_id IN (
                   SELECT id FROM screenings WHERE julianday(starts_at) > julianday(?)
               )
             """,
-            (booking_id, user_id, cinema_now().isoformat()),
+            (actor_id, now, admin_note, booking_id, actor_id, admin_note,
+             admin_note, actor_id, now),
         )
         return updated.rowcount == 1

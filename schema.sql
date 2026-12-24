@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS bookings (
         CHECK (length(trim(confirmation_code, char(9, 10, 13, 32))) > 0),
     user_id INTEGER REFERENCES users(id),
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+    cancelled_by INTEGER REFERENCES users(id),
+    cancelled_at TEXT,
+    cancellation_note TEXT,
     FOREIGN KEY (screening_id, hall_id) REFERENCES screenings (id, hall_id),
     FOREIGN KEY (seat_id, hall_id) REFERENCES seats (id, hall_id)
 );

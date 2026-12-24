@@ -1,6 +1,6 @@
 {% extends "cinema_page.html" %}
 {% block title %}Koltuk Seçimi{% endblock %}
-{% block content %}
+{% block booking_content %}
   {% if screening %}
     <a class="back-link" href="{{ url_for('seats', screening_id=screening.id) }}">Koltuk Planına Dön</a>
   {% elif screening_id is defined %}
@@ -9,13 +9,13 @@
   <h1>Rezervasyon</h1>
   {% if screening %}<p>{{ screening.title }} · {{ screening.hall_name }} · {{ screening.start_label }}</p>{% endif %}
   {% if error %}
-    <p class="notice" role="alert">{{ error }}</p>
+    <p class="notice account-error" role="alert">{{ error }}</p>
   {% else %}
     <p>Seçilen koltuk <strong>{{ seat.row_label }}{{ seat.seat_number }}</strong></p>
     <form method="post" action="{{ url_for('reservation_form', screening_id=screening.id) }}">
       <input type="hidden" name="seat_id" value="{{ seat.id }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <button class="button" type="submit">Rezervasyonu Onayla</button>
+      <button class="cinema-button" type="submit">Rezervasyonu Onayla</button>
     </form>
   {% endif %}
 {% endblock %}

@@ -7,7 +7,7 @@ Konu ve amaç
 Türkçe bir web prototipinde film arama, seans seçme ve koltuk ayırma sürecini göstermek. Çift rezervasyonu veritabanı düzeyinde önlemek ve izleyicinin kendi rezervasyonlarını yönetmesini sağlamak.
 
 Kapsam
-Film afişleri ve arama, seans ve koltuk planı, kayıt, giriş ve çıkış, rezervasyon kodu, kişisel rezervasyon listesi, iptal ve salt okunur yönetici özeti. Gerçek ödeme ve dış hizmet entegrasyonu kapsam dışıdır.
+Film afişleri ve arama, seans ve koltuk planı, kayıt, giriş ve çıkış, rezervasyon kodu, kişisel rezervasyon listesi, iptal, yönetici özeti ve gerekçeli rezervasyon yönetimi. Gerçek ödeme ve dış hizmet entegrasyonu kapsam dışıdır.
 
 Araçlar
 Python 3.9.6, Flask, SQLite, HTML/CSS, pytest, Git ve GitHub Projects.

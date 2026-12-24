@@ -1,0 +1,4 @@
+<nav class="admin-nav" aria-label="Yönetim menüsü">
+  <a href="{{ url_for('auth.admin_dashboard') }}"{% if request.endpoint == 'auth.admin_dashboard' %} aria-current="page"{% endif %}>Genel Bakış</a>
+  <a href="{{ url_for('auth.manage_bookings') }}"{% if request.endpoint == 'auth.manage_bookings' %} aria-current="page"{% endif %}>Rezervasyonlar</a>
+</nav>
